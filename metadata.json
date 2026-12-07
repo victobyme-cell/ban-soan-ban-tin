@@ -1,0 +1,6 @@
+{
+  "name": "Bàn soạn bản tin sáng",
+  "description": "Công cụ soạn và kiểm tra bản tin sáng 08:30 cho cửa hàng gia đình trước khi gửi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

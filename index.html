@@ -1,0 +1,3594 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bàn soạn bản tin sáng</title>
+    <meta
+      name="description"
+      content="Công cụ soạn và kiểm tra bản tin sáng 08:30 cho cửa hàng gia đình trước khi gửi."
+    />
+    <meta property="og:title" content="Bàn soạn bản tin sáng" />
+    <meta
+      property="og:description"
+      content="Công cụ soạn và kiểm tra bản tin sáng 08:30 cho cửa hàng gia đình trước khi gửi."
+    />
+    <meta property="og:type" content="website" />
+    <style>
+      :root {
+        --bg: #f6f7f5;
+        --surface: #ffffff;
+        --surface-subtle: #f1f3ef;
+        --border: #dfe3dc;
+        --border-strong: #c5ccc1;
+        --text: #161b18;
+        --text-muted: #525d56;
+        --text-subtle: #6e7a72;
+        --accent: #165b43;
+        --accent-hover: #104634;
+        --accent-soft: #e9f3ee;
+        --pass: #15803d;
+        --pass-bg: #f0fdf4;
+        --pass-border: #bbf7d0;
+        --fail: #b91c1c;
+        --fail-bg: #fef2f2;
+        --fail-border: #fecaca;
+        --warn: #b45309;
+        --warn-bg: #fffbeb;
+        --warn-border: #fde68a;
+        --font-sans: "Be Vietnam Pro", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+        --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        color-scheme: light;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background-color: var(--bg);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .tabular {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Top Bar — Strict 3-zone single row */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background-color: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .brand {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .desktop-nav {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        height: 100%;
+      }
+
+      .nav-tab {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        height: 100%;
+        padding: 0 2px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 0.92rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 160ms var(--ease);
+      }
+
+      .nav-tab:hover {
+        color: var(--text);
+      }
+
+      .nav-tab[aria-selected="true"] {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .nav-tab[aria-selected="true"]::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        background-color: var(--accent);
+      }
+
+      .topbar-action {
+        flex-shrink: 0;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        font-size: 0.88rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 150ms var(--ease), border-color 150ms var(--ease),
+          color 150ms var(--ease), transform 120ms var(--ease);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: scale(0.985);
+      }
+
+      .btn-primary {
+        background-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+      }
+
+      .btn-primary:disabled {
+        background-color: #c7cfc9;
+        color: #5b665f;
+        cursor: not-allowed;
+      }
+
+      .btn-secondary {
+        background-color: var(--surface);
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--surface-subtle);
+      }
+
+      .btn-ghost {
+        background-color: transparent;
+        color: var(--text-muted);
+        border-color: transparent;
+        padding: 8px 12px;
+      }
+
+      .btn-ghost:hover:not(:disabled) {
+        background-color: var(--surface-subtle);
+        color: var(--text);
+      }
+
+      .btn-danger-ghost {
+        background-color: transparent;
+        color: var(--fail);
+        border-color: transparent;
+        padding: 8px 10px;
+      }
+
+      .btn-danger-ghost:hover:not(:disabled) {
+        background-color: var(--fail-bg);
+      }
+
+      .btn-sm {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 0.82rem;
+      }
+
+      .icon {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      /* Main Layout Container */
+      .main-shell {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 24px 24px 48px;
+      }
+
+      .page-intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px 24px;
+        margin-bottom: 20px;
+      }
+
+      .page-title {
+        margin: 0;
+        font-size: 1.45rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .page-meta {
+        margin: 0;
+        font-size: 0.84rem;
+        color: var(--text-muted);
+      }
+
+      .meta-sep {
+        margin: 0 8px;
+        color: var(--border-strong);
+      }
+
+      /* View panels */
+      .view-panel {
+        display: none;
+      }
+
+      .view-panel.active {
+        display: block;
+      }
+
+      /* Composer 2-column grid */
+      .composer-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .stack-20 {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+      }
+
+      .surface {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 20px 24px;
+        min-width: 0;
+      }
+
+      .section-block {
+        padding-top: 20px;
+        margin-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+
+      .section-block:first-child {
+        padding-top: 0;
+        margin-top: 0;
+        border-top: none;
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        margin-bottom: 14px;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .section-sub {
+        margin: 2px 0 0;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      /* Forms */
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 16px;
+      }
+
+      .field-grid-channels {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .field-full {
+        grid-column: 1 / -1;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+      }
+
+      .field-label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .field-label {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .req-mark {
+        color: var(--fail);
+        margin-left: 2px;
+      }
+
+      .field-hint {
+        font-size: 0.77rem;
+        color: var(--text-subtle);
+      }
+
+      .field-error-text {
+        font-size: 0.77rem;
+        font-weight: 600;
+        color: var(--fail);
+      }
+
+      .input,
+      .textarea,
+      .select {
+        width: 100%;
+        min-height: 40px;
+        padding: 8px 11px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--surface);
+        color: var(--text);
+        font-size: 0.92rem;
+        transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+      }
+
+      .input:hover,
+      .textarea:hover,
+      .select:hover {
+        border-color: #9ba59a;
+      }
+
+      .input.is-invalid,
+      .textarea.is-invalid {
+        border-color: var(--fail);
+        background-color: #fffafa;
+      }
+
+      .textarea {
+        min-height: 76px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+      }
+
+      .input-row .input {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .toolbar-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .parse-feedback {
+        margin: 10px 0 0;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .parse-feedback.has-warn {
+        color: var(--warn);
+      }
+
+      /* Right column sticky preview & gate */
+      .preview-sticky {
+        position: sticky;
+        top: 80px;
+        min-width: 0;
+      }
+
+      .verdict-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        margin-bottom: 16px;
+      }
+
+      .verdict-bar.pass {
+        background-color: var(--pass-bg);
+        border-color: var(--pass-border);
+        color: var(--pass);
+      }
+
+      .verdict-bar.fail {
+        background-color: var(--fail-bg);
+        border-color: var(--fail-border);
+        color: var(--fail);
+      }
+
+      .verdict-main {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .verdict-label {
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .verdict-summary {
+        font-size: 0.82rem;
+        font-weight: 500;
+      }
+
+      /* Briefing Output Box */
+      .briefing-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .briefing-box {
+        background-color: #fafbf9;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        font-family: var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.87rem;
+        line-height: 1.65;
+        overflow-x: auto;
+      }
+
+      .briefing-line {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        gap: 8px;
+        align-items: baseline;
+      }
+
+      .briefing-lineno {
+        color: var(--text-subtle);
+        font-size: 0.75rem;
+        text-align: right;
+        user-select: none;
+      }
+
+      .briefing-text {
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .missing-token {
+        color: var(--fail);
+        font-weight: 700;
+        background-color: var(--fail-bg);
+        padding: 0 3px;
+        border-radius: 3px;
+      }
+
+      /* Validation Checklist */
+      .check-list {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .check-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .check-item.is-pass {
+        color: var(--text-muted);
+      }
+
+      .check-item.is-fail {
+        color: var(--fail);
+        font-weight: 500;
+      }
+
+      .check-item.is-warn {
+        color: var(--warn);
+      }
+
+      .check-icon {
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+
+      .secret-alert {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        background-color: var(--fail-bg);
+        border: 1px solid var(--fail-border);
+        color: var(--fail);
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      .secret-alert strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      /* One-line log */
+      .log-block {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      .log-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        min-width: 0;
+      }
+
+      .log-line {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background-color: var(--surface-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.79rem;
+        color: var(--text);
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .copy-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .copy-actions .btn-primary {
+        flex: 1;
+        min-height: 44px;
+      }
+
+      .inline-toast {
+        margin: 10px 0 0;
+        min-height: 20px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--pass);
+      }
+
+      .inline-toast.is-error {
+        color: var(--fail);
+      }
+
+      /* History View */
+      .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .stat-cell {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px 20px;
+      }
+
+      .stat-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .stat-value {
+        margin-top: 4px;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+
+      .history-table th {
+        text-align: left;
+        padding: 10px 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--border-strong);
+        white-space: nowrap;
+      }
+
+      .history-table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      .history-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .history-table tbody tr:hover {
+        background-color: #fafbf9;
+      }
+
+      .status-text {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .status-text.pass {
+        color: var(--pass);
+      }
+
+      .status-text.fail {
+        color: var(--fail);
+      }
+
+      .history-log-cell {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        max-width: 380px;
+        word-break: break-word;
+      }
+
+      .row-actions {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+        white-space: nowrap;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--text-muted);
+      }
+
+      .empty-state p {
+        margin: 0 0 16px;
+        font-size: 0.92rem;
+      }
+
+      /* Settings View */
+      .settings-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      .field-config-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .field-config-row {
+        display: grid;
+        grid-template-columns: minmax(140px, 1.4fr) 120px 135px 86px auto;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .field-config-row:last-child {
+        border-bottom: none;
+      }
+
+      .checkbox-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.82rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .checkbox-label input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+      }
+
+      .add-field-form {
+        display: grid;
+        grid-template-columns: minmax(140px, 1.4fr) 120px 135px 86px auto;
+        gap: 10px;
+        align-items: center;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      .template-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      .template-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background-color: var(--surface);
+      }
+
+      .template-item.is-active {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+      }
+
+      .json-box {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        min-height: 110px;
+      }
+
+      /* Mobile Bottom Navigation (Hidden on Desktop) */
+      .mobile-nav {
+        display: none;
+      }
+
+      /* Responsive Breakpoints */
+      @media (max-width: 1024px) {
+        .composer-grid,
+        .settings-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .preview-sticky {
+          position: static;
+        }
+
+        .field-grid-channels {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 767px) {
+        .topbar-inner {
+          padding: 0 16px;
+          height: 52px;
+          gap: 12px;
+        }
+
+        .brand {
+          font-size: 0.96rem;
+        }
+
+        .desktop-nav {
+          display: none;
+        }
+
+        .topbar-action .btn {
+          min-height: 36px;
+          padding: 6px 12px;
+          font-size: 0.8rem;
+        }
+
+        .main-shell {
+          padding: 16px 14px 80px;
+        }
+
+        .surface {
+          padding: 16px;
+        }
+
+        .field-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .field-grid-channels {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .summary-strip {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        .field-config-row,
+        .add-field-form {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .field-config-row > :first-child,
+        .add-field-form > :first-child {
+          grid-column: 1 / -1;
+        }
+
+        .mobile-nav {
+          position: fixed;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          z-index: 40;
+          height: 56px;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          background-color: rgba(255, 255, 255, 0.96);
+          backdrop-filter: blur(8px);
+          border-top: 1px solid var(--border);
+        }
+
+        .mobile-nav-btn {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 3px;
+          min-height: 44px;
+          background: none;
+          border: none;
+          cursor: pointer;
+          color: var(--text-muted);
+          font-size: 0.74rem;
+          font-weight: 500;
+        }
+
+        .mobile-nav-btn[aria-selected="true"] {
+          color: var(--accent);
+          font-weight: 700;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <h1 class="brand">Bàn soạn bản tin sáng</h1>
+        <nav class="desktop-nav" role="tablist" aria-label="Điều hướng chính">
+          <button
+            type="button"
+            class="nav-tab"
+            role="tab"
+            id="tab-compose"
+            data-view="compose"
+            aria-selected="true"
+            aria-controls="view-compose"
+          >
+            Soạn bản tin
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            role="tab"
+            id="tab-history"
+            data-view="history"
+            aria-selected="false"
+            aria-controls="view-history"
+          >
+            Lịch sử (<span id="nav-history-count" class="tabular">0</span>/14)
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            role="tab"
+            id="tab-settings"
+            data-view="settings"
+            aria-selected="false"
+            aria-controls="view-settings"
+          >
+            Cài đặt
+          </button>
+        </nav>
+        <div class="topbar-action">
+          <button
+            type="button"
+            id="topbar-copy-btn"
+            class="btn btn-primary"
+            disabled
+          >
+            Chép bản tin
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-shell">
+      <!-- VIEW 1: COMPOSE -->
+      <section
+        id="view-compose"
+        class="view-panel active"
+        role="tabpanel"
+        aria-labelledby="tab-compose"
+      >
+        <div class="page-intro">
+          <h2 class="page-title">Bản tin sáng 08:30</h2>
+          <p class="page-meta">
+            <span>Kiểm tra số liệu trước khi gửi</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Không tự đoán số thiếu</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Chặn khóa bí mật &amp; link nội bộ</span>
+          </p>
+        </div>
+
+        <div class="composer-grid">
+          <!-- LEFT COLUMN: RAW PASTE + INPUT FIELDS -->
+          <div class="stack-20">
+            <div class="surface">
+              <div class="section-head">
+                <div>
+                  <h3 class="section-title">Tách số từ văn bản thô</h3>
+                  <p class="section-sub">
+                    Dán tin nhắn báo cáo nhanh để tách số vào ô. Ô không có trong văn bản sẽ giữ trống.
+                  </p>
+                </div>
+              </div>
+              <label for="raw-paste" class="sr-only">Văn bản thô cần tách số</label>
+              <textarea
+                id="raw-paste"
+                class="textarea"
+                rows="4"
+                placeholder="Ví dụ: Chốt 08:15 · Hôm qua 42 đơn, doanh thu 18.450.000đ, bán chạy: Trà sen hộp 250g. Bài đăng: FB 2, Zalo 1, TikTok 3, IG 1, Shopee 2. Sự cố: Không có. Việc hôm nay: Gói 15 đơn sỉ. Cần anh quyết: Duyệt nhập 30kg trà sen."
+              ></textarea>
+              <div class="toolbar-row">
+                <button type="button" id="btn-parse-raw" class="btn btn-primary btn-sm">
+                  Tách số vào biểu mẫu
+                </button>
+                <button type="button" id="btn-sample-good" class="btn btn-secondary btn-sm">
+                  Dán mẫu đủ số
+                </button>
+                <button type="button" id="btn-sample-bad" class="btn btn-secondary btn-sm">
+                  Dán mẫu có lỗi
+                </button>
+                <button type="button" id="btn-clear-all" class="btn btn-ghost btn-sm">
+                  Xóa trắng
+                </button>
+              </div>
+              <p id="parse-feedback" class="parse-feedback" aria-live="polite"></p>
+            </div>
+
+            <div class="surface" id="composer-form-container">
+              <!-- Dynamically rendered from editable field definitions -->
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: OUTPUT PREVIEW + VALIDATION GATE -->
+          <div class="preview-sticky">
+            <div class="surface">
+              <div id="verdict-bar" class="verdict-bar fail" role="status" aria-live="polite">
+                <div class="verdict-main">
+                  <span id="verdict-icon" aria-hidden="true"></span>
+                  <span id="verdict-label" class="verdict-label">CHƯA ĐẠT</span>
+                </div>
+                <span id="verdict-summary" class="verdict-summary tabular"></span>
+              </div>
+
+              <div class="briefing-header">
+                <h3 class="section-title">Bản tin xuất ra</h3>
+                <span id="line-counter" class="field-hint tabular">0/8 dòng</span>
+              </div>
+
+              <div
+                id="briefing-preview"
+                class="briefing-box"
+                aria-label="Nội dung bản tin xem trước"
+                data-testid="briefing-preview"
+              ></div>
+
+              <div id="secret-alert-container"></div>
+
+              <div class="section-block">
+                <h3 class="section-title">Kiểm tra trước khi chép</h3>
+                <ul id="check-list" class="check-list" data-testid="check-list"></ul>
+              </div>
+
+              <div class="log-block">
+                <span class="field-label">Nhật ký một dòng</span>
+                <div class="log-row">
+                  <code id="one-line-log" class="log-line" data-testid="one-line-log"></code>
+                  <button
+                    type="button"
+                    id="btn-copy-log"
+                    class="btn btn-secondary btn-sm"
+                    aria-label="Chép dòng nhật ký"
+                  >
+                    Chép log
+                  </button>
+                </div>
+              </div>
+
+              <div class="copy-actions">
+                <button
+                  type="button"
+                  id="main-copy-btn"
+                  class="btn btn-primary"
+                  disabled
+                >
+                  Chép bản tin
+                </button>
+                <button
+                  type="button"
+                  id="btn-save-history"
+                  class="btn btn-secondary"
+                >
+                  Lưu vào lịch sử
+                </button>
+              </div>
+              <p id="copy-toast" class="inline-toast" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: HISTORY (LAST 14 BRIEFINGS) -->
+      <section
+        id="view-history"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-history"
+      >
+        <div class="page-intro">
+          <h2 class="page-title">Lịch sử 14 bản tin gần nhất</h2>
+          <p class="page-meta">
+            <span>Lưu cục bộ trên trình duyệt</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Theo dõi số trường còn thiếu</span>
+          </p>
+        </div>
+
+        <div class="summary-strip" id="history-summary"></div>
+
+        <div class="surface">
+          <div class="section-head">
+            <h3 class="section-title">Danh sách bản tin đã lưu</h3>
+            <button type="button" id="btn-clear-history" class="btn btn-danger-ghost btn-sm">
+              Xóa toàn bộ lịch sử
+            </button>
+          </div>
+          <div id="history-content"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SETTINGS (FIELDS, TEMPLATES, JSON EXPORT/IMPORT) -->
+      <section
+        id="view-settings"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-settings"
+      >
+        <div class="page-intro">
+          <h2 class="page-title">Cài đặt trường &amp; mẫu bản tin</h2>
+          <p class="page-meta">
+            <span>Lưu trong localStorage</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Xuất / nhập cấu hình JSON</span>
+          </p>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Field List Editor -->
+          <div class="surface">
+            <div class="section-head">
+              <div>
+                <h3 class="section-title">Danh sách trường nhập liệu</h3>
+                <p class="section-sub">
+                  Chỉnh tên trường, kênh đăng bài, kiểu dữ liệu hoặc bật/tắt bắt buộc.
+                </p>
+              </div>
+              <button type="button" id="btn-reset-defaults" class="btn btn-secondary btn-sm">
+                Khôi phục mặc định
+              </button>
+            </div>
+
+            <div id="settings-fields-list" class="field-config-list"></div>
+
+            <form id="add-field-form" class="add-field-form">
+              <label for="new-field-label" class="sr-only">Tên trường mới</label>
+              <input
+                type="text"
+                id="new-field-label"
+                class="input"
+                placeholder="Tên trường mới (vd: Tồn kho thấp)"
+                required
+              />
+              <label for="new-field-type" class="sr-only">Kiểu dữ liệu</label>
+              <select id="new-field-type" class="select">
+                <option value="text">Văn bản</option>
+                <option value="integer">Số nguyên</option>
+                <option value="currency">Tiền tệ (đ)</option>
+              </select>
+              <label for="new-field-section" class="sr-only">Nhóm hiển thị</label>
+              <select id="new-field-section" class="select">
+                <option value="metrics">Số liệu</option>
+                <option value="channels">Kênh đăng bài</option>
+                <option value="tasks">Việc hôm nay</option>
+                <option value="decisions">Cần anh quyết</option>
+                <option value="notes">Ghi chú</option>
+              </select>
+              <label class="checkbox-label">
+                <input type="checkbox" id="new-field-required" checked />
+                Bắt buộc
+              </label>
+              <button type="submit" class="btn btn-primary btn-sm">Thêm trường</button>
+            </form>
+          </div>
+
+          <!-- Templates & JSON Export/Import -->
+          <div class="stack-20">
+            <div class="surface">
+              <div class="section-head">
+                <div>
+                  <h3 class="section-title">Mẫu bản tin (Templates)</h3>
+                  <p class="section-sub">Tối đa 8 dòng ngắn và 1 emoji mỗi mục.</p>
+                </div>
+              </div>
+
+              <div id="template-list" class="template-list"></div>
+
+              <div class="field-grid">
+                <div class="field field-full">
+                  <label for="tpl-name" class="field-label">Tên mẫu đang dùng</label>
+                  <input type="text" id="tpl-name" class="input" />
+                </div>
+                <div class="field field-full">
+                  <label for="tpl-header" class="field-label">Tiêu đề dòng 1</label>
+                  <input type="text" id="tpl-header" class="input" />
+                </div>
+                <div class="field">
+                  <label for="tpl-metrics-label" class="field-label">Mục 1 (SỐ LIỆU)</label>
+                  <input type="text" id="tpl-metrics-label" class="input" />
+                </div>
+                <div class="field">
+                  <label for="tpl-tasks-label" class="field-label">Mục 2 (VIỆC HÔM NAY)</label>
+                  <input type="text" id="tpl-tasks-label" class="input" />
+                </div>
+                <div class="field field-full">
+                  <label for="tpl-decisions-label" class="field-label">Mục 3 (CẦN ANH QUYẾT)</label>
+                  <input type="text" id="tpl-decisions-label" class="input" />
+                </div>
+              </div>
+              <div class="toolbar-row">
+                <button type="button" id="btn-save-tpl-as" class="btn btn-secondary btn-sm">
+                  Lưu thành mẫu mới
+                </button>
+              </div>
+            </div>
+
+            <div class="surface">
+              <div class="section-head">
+                <div>
+                  <h3 class="section-title">Xuất &amp; Nhập JSON</h3>
+                  <p class="section-sub">
+                    Sao lưu hoặc chuyển bộ trường, mẫu bản tin và lịch sử sang máy khác.
+                  </p>
+                </div>
+              </div>
+
+              <div class="toolbar-row" style="margin-top: 0; margin-bottom: 12px;">
+                <button type="button" id="btn-export-json" class="btn btn-primary btn-sm">
+                  Tải tệp JSON
+                </button>
+                <button type="button" id="btn-copy-json" class="btn btn-secondary btn-sm">
+                  Chép JSON
+                </button>
+                <label for="file-import-json" class="btn btn-secondary btn-sm">
+                  Chọn tệp JSON
+                </label>
+                <input
+                  type="file"
+                  id="file-import-json"
+                  accept="application/json,.json"
+                  class="sr-only"
+                />
+              </div>
+
+              <label for="json-io-box" class="field-label">Dán hoặc xem JSON cấu hình</label>
+              <textarea
+                id="json-io-box"
+                class="textarea json-box"
+                style="margin-top: 6px;"
+                placeholder="Bấm 'Tải tệp JSON' để xem cấu hình hiện tại, hoặc dán JSON đã xuất vào đây rồi bấm 'Nhập từ ô JSON'."
+              ></textarea>
+              <div class="toolbar-row">
+                <button type="button" id="btn-import-json-text" class="btn btn-secondary btn-sm">
+                  Nhập từ ô JSON
+                </button>
+              </div>
+              <p id="settings-toast" class="inline-toast" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" role="tablist" aria-label="Điều hướng di động">
+      <button
+        type="button"
+        class="mobile-nav-btn"
+        role="tab"
+        data-view="compose"
+        aria-selected="true"
+      >
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        <span>Soạn tin</span>
+      </button>
+      <button
+        type="button"
+        class="mobile-nav-btn"
+        role="tab"
+        data-view="history"
+        aria-selected="false"
+      >
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15 15" />
+        </svg>
+        <span>Lịch sử (<span id="mobile-history-count" class="tabular">0</span>)</span>
+      </button>
+      <button
+        type="button"
+        class="mobile-nav-btn"
+        role="tab"
+        data-view="settings"
+        aria-selected="false"
+      >
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+        </svg>
+        <span>Cài đặt</span>
+      </button>
+    </nav>
+
+    <!-- PURE LOGIC ENGINE (100% offline, deterministic, unit-tested) -->
+    <script id="briefing-engine">
+      (function (root) {
+        "use strict";
+
+        var MISSING_PLACEHOLDER = "CHƯA CÓ SỐ";
+        var MAX_LINES = 8;
+        var MAX_HISTORY = 14;
+        var REQUIRED_KEY_LENGTH = 64;
+
+        function createDefaultFields() {
+          return [
+            {
+              id: "data_timestamp",
+              label: "Mốc giờ chốt số liệu",
+              type: "timestamp",
+              section: "meta",
+              required: true,
+              system: true,
+              placeholder: "08:15",
+            },
+            {
+              id: "orders",
+              label: "Số đơn hôm qua",
+              type: "integer",
+              section: "metrics",
+              required: true,
+              system: true,
+              placeholder: "42",
+            },
+            {
+              id: "revenue",
+              label: "Doanh thu hôm qua (đ)",
+              type: "currency",
+              section: "metrics",
+              required: true,
+              system: true,
+              placeholder: "18.450.000",
+            },
+            {
+              id: "top_product",
+              label: "Sản phẩm bán chạy nhất",
+              type: "text",
+              section: "metrics",
+              required: true,
+              system: true,
+              placeholder: "Trà sen hộp 250g",
+            },
+            {
+              id: "ch_fb",
+              label: "Facebook",
+              type: "integer",
+              section: "channels",
+              required: true,
+              aliases: ["fb", "facebook", "fanpage"],
+              placeholder: "2",
+            },
+            {
+              id: "ch_zalo",
+              label: "Zalo",
+              type: "integer",
+              section: "channels",
+              required: true,
+              aliases: ["zalo", "zalo oa"],
+              placeholder: "1",
+            },
+            {
+              id: "ch_tiktok",
+              label: "TikTok",
+              type: "integer",
+              section: "channels",
+              required: true,
+              aliases: ["tiktok", "tik tok", "tt"],
+              placeholder: "3",
+            },
+            {
+              id: "ch_ig",
+              label: "Instagram",
+              type: "integer",
+              section: "channels",
+              required: true,
+              aliases: ["ig", "instagram", "insta"],
+              placeholder: "1",
+            },
+            {
+              id: "ch_shopee",
+              label: "Shopee",
+              type: "integer",
+              section: "channels",
+              required: true,
+              aliases: ["shopee", "sàn", "web", "website"],
+              placeholder: "2",
+            },
+            {
+              id: "incidents",
+              label: "Lỗi / sự cố",
+              type: "text",
+              section: "metrics",
+              required: true,
+              system: true,
+              placeholder: "Không có",
+            },
+            {
+              id: "today_tasks",
+              label: "Việc hôm nay",
+              type: "text",
+              section: "tasks",
+              required: true,
+              system: true,
+              placeholder: "Gói 15 đơn sỉ giao trước 11h; kiểm kho trà nhài",
+            },
+            {
+              id: "owner_decisions",
+              label: "Cần anh quyết",
+              type: "text",
+              section: "decisions",
+              required: true,
+              system: true,
+              placeholder: "Duyệt nhập thêm 30kg trà sen & giá combo cuối tuần",
+            },
+            {
+              id: "free_notes",
+              label: "Ghi chú tự do",
+              type: "text",
+              section: "notes",
+              required: false,
+              system: true,
+              placeholder: "Ghi chú bổ sung (không bắt buộc)",
+            },
+          ];
+        }
+
+        function createDefaultTemplates() {
+          return [
+            {
+              id: "tpl_default",
+              name: "Bản tin sáng 08:30 chuẩn",
+              headerTitle: "Bản tin sáng 08:30",
+              metricsLabel: "📊 SỐ LIỆU:",
+              tasksLabel: "📋 VIỆC HÔM NAY:",
+              decisionsLabel: "✅ CẦN ANH QUYẾT:",
+            },
+            {
+              id: "tpl_compact",
+              name: "Bản tin sáng không emoji",
+              headerTitle: "Bản tin sáng 08:30",
+              metricsLabel: "SỐ LIỆU:",
+              tasksLabel: "VIỆC HÔM NAY:",
+              decisionsLabel: "CẦN ANH QUYẾT:",
+            },
+          ];
+        }
+
+        function formatDateVN(date) {
+          var d = date instanceof Date ? date : new Date();
+          var dd = String(d.getDate()).padStart(2, "0");
+          var mm = String(d.getMonth() + 1).padStart(2, "0");
+          var yyyy = d.getFullYear();
+          return dd + "/" + mm + "/" + yyyy;
+        }
+
+        function formatTimeHM(date) {
+          var d = date instanceof Date ? date : new Date();
+          var hh = String(d.getHours()).padStart(2, "0");
+          var mm = String(d.getMinutes()).padStart(2, "0");
+          return hh + ":" + mm;
+        }
+
+        function formatCurrencyVN(num) {
+          if (typeof num !== "number" || !isFinite(num)) return String(num);
+          var neg = num < 0;
+          var rounded = Math.round(Math.abs(num));
+          var parts = String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+          return (neg ? "-" : "") + parts + "đ";
+        }
+
+        function sanitizeInline(str) {
+          return String(str == null ? "" : str)
+            .replace(/\r?\n+/g, "; ")
+            .replace(/\s+/g, " ")
+            .trim();
+        }
+
+        function countEmojis(str) {
+          if (!str) return 0;
+          try {
+            var matches = String(str).match(/\p{Extended_Pictographic}/gu);
+            return matches ? matches.length : 0;
+          } catch (e) {
+            return 0;
+          }
+        }
+
+        function parseIntegerStrict(raw) {
+          var s = String(raw == null ? "" : raw).trim();
+          if (!s) return { empty: true, valid: false, value: null };
+          if (/^-?\d+$/.test(s)) {
+            var n = parseInt(s, 10);
+            if (!Number.isSafeInteger(n)) {
+              return { empty: false, valid: false, value: null, reason: "Số quá lớn" };
+            }
+            return { empty: false, valid: true, value: n };
+          }
+          if (/^-?\d+[.,]\d+$/.test(s)) {
+            return {
+              empty: false,
+              valid: false,
+              value: null,
+              reason: "Phải là số nguyên (không dùng số thập phân)",
+            };
+          }
+          return {
+            empty: false,
+            valid: false,
+            value: null,
+            reason: "Không phải số nguyên hợp lệ",
+          };
+        }
+
+        function parseCurrencyVN(raw) {
+          var s = String(raw == null ? "" : raw).trim();
+          if (!s) return { empty: true, valid: false, value: null };
+
+          var lower = s.toLowerCase();
+          var negative = false;
+          if (/^(?:-|âm\s+)/.test(lower)) {
+            negative = true;
+            lower = lower.replace(/^(?:-|âm\s+)/, "").trim();
+          }
+
+          // Strip trailing currency markers
+          lower = lower.replace(/\s*(?:vnđ|vnd|đồng|đ)\s*$/i, "").trim();
+          if (!lower) {
+            return { empty: false, valid: false, value: null, reason: "Không phải số tiền hợp lệ" };
+          }
+
+          // Shorthand like 18tr5 or 1tr25 or 500k
+          var shortTr = lower.match(/^(\d+)(?:tr|triệu|trieu)(\d+)$/i);
+          if (shortTr) {
+            var whole = parseInt(shortTr[1], 10);
+            var fracStr = shortTr[2];
+            var frac = parseInt(fracStr, 10) / Math.pow(10, fracStr.length);
+            var valShort = (whole + frac) * 1000000;
+            return { empty: false, valid: true, value: negative ? -valShort : valShort };
+          }
+
+          var multiplier = 1;
+          var unitMatch = lower.match(/^(.+?)\s*(tỷ|ty|triệu|trieu|tr|nghìn|nghin|ngàn|ngan|k)$/i);
+          var numPart = lower;
+          if (unitMatch) {
+            numPart = unitMatch[1].trim();
+            var unit = unitMatch[2].toLowerCase();
+            if (unit === "tỷ" || unit === "ty") multiplier = 1e9;
+            else if (unit === "triệu" || unit === "trieu" || unit === "tr") multiplier = 1e6;
+            else multiplier = 1e3;
+          }
+
+          // Remove inner spaces used as thousands separators
+          var compact = numPart.replace(/\s+/g, "");
+          var numericValue = NaN;
+
+          if (/^\d+$/.test(compact)) {
+            numericValue = Number(compact);
+          } else if (/^\d{1,3}(?:\.\d{3})+$/.test(compact) && multiplier === 1) {
+            // VN thousands dots e.g. 18.450.000
+            numericValue = Number(compact.replace(/\./g, ""));
+          } else if (/^\d{1,3}(?:,\d{3})+$/.test(compact) && multiplier === 1) {
+            // US thousands commas e.g. 18,450,000
+            numericValue = Number(compact.replace(/,/g, ""));
+          } else if (/^\d+[.,]\d+$/.test(compact)) {
+            // Decimal with unit (18,5tr) or plain decimal
+            numericValue = Number(compact.replace(",", "."));
+          } else {
+            return {
+              empty: false,
+              valid: false,
+              value: null,
+              reason: "Định dạng doanh thu không hợp lệ (ví dụ: 18.450.000 hoặc 18,5tr)",
+            };
+          }
+
+          if (!isFinite(numericValue)) {
+            return { empty: false, valid: false, value: null, reason: "Số doanh thu không hợp lệ" };
+          }
+
+          var total = Math.round(numericValue * multiplier);
+          return { empty: false, valid: true, value: negative ? -total : total };
+        }
+
+        function validateTimestamp(raw) {
+          var s = sanitizeInline(raw);
+          if (!s) {
+            return { empty: true, valid: false, reason: "Thiếu mốc thời gian chốt số liệu" };
+          }
+          var m = s.match(/(?:^|\D)(\d{1,2})[:hH](\d{2})(?:\D|$)/);
+          if (!m) {
+            return {
+              empty: false,
+              valid: false,
+              reason: "Mốc thời gian cần có giờ:phút hợp lệ (ví dụ 08:15 hoặc 07/12 08:15)",
+            };
+          }
+          var hh = parseInt(m[1], 10);
+          var mm = parseInt(m[2], 10);
+          if (hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+            return {
+              empty: false,
+              valid: false,
+              reason: "Giờ chốt số liệu không hợp lệ (" + m[1] + ":" + m[2] + ")",
+            };
+          }
+          return { empty: false, valid: true, value: s };
+        }
+
+        function maskSnippet(str) {
+          var s = String(str || "");
+          if (s.length <= 10) return s;
+          return s.slice(0, 5) + "…" + s.slice(-4);
+        }
+
+        function detectSensitiveInText(text, fieldLabel) {
+          var findings = {
+            keys: [],
+            links: [],
+            phones: [],
+          };
+          var str = String(text || "");
+          if (!str.trim()) return findings;
+
+          var seenKeys = Object.create(null);
+          function addKey(rawVal) {
+            var clean = String(rawVal || "").trim().replace(/^['"`(]+|['"`),.;]+$/g, "");
+            if (!clean || seenKeys[clean]) return;
+            seenKeys[clean] = true;
+            findings.keys.push({
+              field: fieldLabel,
+              masked: maskSnippet(clean),
+              length: clean.length,
+              exact64: clean.length === REQUIRED_KEY_LENGTH,
+            });
+          }
+
+          // 1. Known key/token prefixes
+          var prefixRegex =
+            /\b(?:sk|pk|rk|ak|whsec|ghp|gho|ghu|ghs|ghr|github_pat|xoxb|xoxp|xoxa|AIza|AKIA|ya29|eyJ)[A-Za-z0-9_\-.]{8,}\b/g;
+          var m;
+          while ((m = prefixRegex.exec(str)) !== null) {
+            addKey(m[0]);
+          }
+
+          // 2. Explicit secret/key/token/password assignments
+          var assignRegex =
+            /(?:api[_\s-]?key|apikey|secret[_\s-]?key|secret|access[_\s-]?token|auth[_\s-]?token|token|private[_\s-]?key|password|mat[_\s-]?khau|mật\s*khẩu|bearer)\s*[:=\s]\s*([A-Za-z0-9_\-.+/=]{6,})/gi;
+          while ((m = assignRegex.exec(str)) !== null) {
+            addKey(m[1]);
+          }
+
+          // 3. PEM block
+          if (/-----BEGIN [A-Z0-9 ]*KEY-----/i.test(str)) {
+            addKey("BEGIN PRIVATE KEY");
+          }
+
+          // 4. Internal links / URLs (collect before generic long-token scan so URLs aren't double-counted unless containing tokens)
+          var seenLinks = Object.create(null);
+          function addLink(rawLink) {
+            var clean = String(rawLink || "").trim().replace(/[),.;]+$/, "");
+            if (!clean || seenLinks[clean]) return;
+            seenLinks[clean] = true;
+            findings.links.push({ field: fieldLabel, match: clean });
+          }
+
+          var urlRegex = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
+          while ((m = urlRegex.exec(str)) !== null) {
+            addLink(m[0]);
+          }
+
+          var internalHostRegex =
+            /\b(?:localhost(?::\d+)?(?:\/\S*)?|(?:127\.0\.0\.1|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?::\d+)?(?:\/\S*)?|[a-z0-9-]+\.(?:local|internal|corp|lan)(?:\/\S*)?)/gi;
+          while ((m = internalHostRegex.exec(str)) !== null) {
+            addLink(m[0]);
+          }
+
+          var internalPathRegex = /(?:^|\s)(\/(?:admin|internal|noi-bo|private|dashboard|sheet)\S*)/gi;
+          while ((m = internalPathRegex.exec(str)) !== null) {
+            addLink(m[1]);
+          }
+
+          // Strip matched URLs before standalone token scan
+          var strWithoutUrls = str.replace(urlRegex, " ");
+          // Strip key-name assignment prefixes like API_KEY= so tokenRegex measures only the secret value
+          var strForTokenScan = strWithoutUrls.replace(
+            /\b(?:api[_\s-]?key|apikey|secret[_\s-]?key|secret|access[_\s-]?token|auth[_\s-]?token|token|private[_\s-]?key|password|mat[_\s-]?khau|mật\s*khẩu|bearer)\s*[:=]\s*/gi,
+            " "
+          );
+
+          // 5. Standalone hex strings (>= 24 hex chars, e.g. 32/40/64-char keys)
+          var hexRegex = /\b[0-9a-fA-F]{24,}\b/g;
+          while ((m = hexRegex.exec(strForTokenScan)) !== null) {
+            addKey(m[0]);
+          }
+
+          // 6. Standalone long mixed alphanumeric/token strings (>= 20 chars with letters + digits)
+          var tokenRegex = /\b[A-Za-z0-9_\-+/=]{20,}\b/g;
+          while ((m = tokenRegex.exec(strForTokenScan)) !== null) {
+            var cand = m[0];
+            var hasLetter = /[A-Za-z]/.test(cand);
+            var hasDigit = /\d/.test(cand);
+            if (hasLetter && hasDigit) {
+              addKey(cand);
+            }
+          }
+
+          // Deduplicate nested/substring key detections (keep longest enclosing secret)
+          var rawKeyList = Object.keys(seenKeys).sort(function (a, b) {
+            return b.length - a.length;
+          });
+          var keptRawKeys = [];
+          rawKeyList.forEach(function (k) {
+            var isSub = keptRawKeys.some(function (longer) {
+              return longer.indexOf(k) !== -1;
+            });
+            if (!isSub) keptRawKeys.push(k);
+          });
+          findings.keys = keptRawKeys.map(function (k) {
+            return {
+              field: fieldLabel,
+              masked: maskSnippet(k),
+              length: k.length,
+              exact64: k.length === REQUIRED_KEY_LENGTH,
+            };
+          });
+
+          // 7. Phone numbers (VN mobile/landline/hotline)
+          var seenPhones = Object.create(null);
+          function addPhone(rawPhone) {
+            var clean = String(rawPhone || "").trim();
+            if (!clean || seenPhones[clean]) return;
+            seenPhones[clean] = true;
+            findings.phones.push({ field: fieldLabel, match: clean });
+          }
+
+          var phoneRegex =
+            /(?:^|[^\dA-Za-z])((?:\+84|84|0)(?:3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-9]|2[0-9])(?:[\s.\-]?\d){7,9})(?=$|[^\dA-Za-z])/g;
+          while ((m = phoneRegex.exec(strWithoutUrls)) !== null) {
+            var rawP = m[1];
+            var digits = rawP.replace(/\D/g, "");
+            var validVnMobile =
+              (rawP.charAt(0) === "0" && (digits.length === 10 || digits.length === 11)) ||
+              ((rawP.indexOf("+84") === 0 || rawP.indexOf("84") === 0) &&
+                (digits.length === 11 || digits.length === 12));
+            if (validVnMobile) {
+              addPhone(rawP);
+            }
+          }
+
+          var hotlineRegex = /(?:^|[^\d])((?:1800|1900)[\s.\-]?\d{4,6})(?=$|[^\d])/g;
+          while ((m = hotlineRegex.exec(strWithoutUrls)) !== null) {
+            addPhone(m[1]);
+          }
+
+          return findings;
+        }
+
+        function escapeRegExp(str) {
+          return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+
+        function parseRawText(rawText, fields) {
+          var text = String(rawText || "");
+          var parsed = {};
+          var matchedLabels = [];
+          if (!text.trim()) {
+            return { parsed: parsed, matchedLabels: matchedLabels };
+          }
+
+          // Helper: match line or clause after keyword
+          function extractClause(pattern) {
+            var m = text.match(pattern);
+            return m && m[1] ? m[1].trim() : "";
+          }
+
+          // 1. Timestamp
+          var tsMatch =
+            extractClause(/(?:chốt(?:\s*số)?(?:\s*lúc)?|cập\s*nhật(?:\s*lúc)?|giờ\s*chốt|số\s*liệu\s*lúc)\s*[:\-]?\s*([0-9]{1,2}[:hH][0-9]{2}(?:\s+\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)?|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+[0-9]{1,2}[:hH][0-9]{2})/i) ||
+            (function () {
+              var m = text.match(/\b(\d{1,2}[:hH]\d{2})\b/);
+              return m ? m[1].replace(/[hH]/, ":") : "";
+            })();
+          if (tsMatch) {
+            parsed.data_timestamp = tsMatch.replace(/[hH]/, ":");
+          }
+
+          // 2. Orders count (preserve leading minus sign if negative)
+          var ordersMatch =
+            text.match(/(?:số\s*đơn|tổng\s*đơn|đơn\s*hàng|orders?)\s*(?:hôm\s*qua)?(?:\s*[:=]\s*|\s+-\s+|\s+)(-?\d+(?:[.,]\d+)?)/i) ||
+            text.match(/(-?\d+(?:[.,]\d+)?)\s*đơn(?:\s*hàng)?\b/i);
+          if (ordersMatch) {
+            parsed.orders = ordersMatch[1];
+          }
+
+          // 3. Revenue (preserve leading minus sign if negative!)
+          var revMatch = text.match(
+            /(?:doanh\s*thu|dt|revenue)\s*(?:hôm\s*qua)?(?:\s*[:=]\s*|\s+-\s+|\s+)(-?\s*\d[\d.,\s]*(?:tỷ|ty|triệu|trieu|tr\d*|tr|nghìn|nghin|ngàn|ngan|k)?\s*(?:vnđ|vnd|đồng|đ)?)/i
+          );
+          if (revMatch) {
+            parsed.revenue = revMatch[1].trim().replace(/[.,;]+$/, "");
+          }
+
+          // 4. Top product
+          var topMatch = extractClause(
+            /(?:sản\s*phẩm\s*bán\s*chạy(?:\s*nhất)?|bán\s*chạy(?:\s*nhất)?|top\s*sp|top\s*sản\s*phẩm|sp\s*hot)\s*[:\-]\s*([^\n.]+)/i
+          );
+          if (topMatch) {
+            parsed.top_product = topMatch.replace(/;\s*$/, "").trim();
+          }
+
+          // 5. Channel post counts (works for default 5 channels + any custom channels in Settings)
+          var channelFields = fields.filter(function (f) {
+            return f.section === "channels";
+          });
+          channelFields.forEach(function (ch) {
+            var names = [ch.label].concat(ch.aliases || []).filter(Boolean);
+            for (var i = 0; i < names.length; i++) {
+              var pat = new RegExp(
+                "(?:^|[\\s,;·•\\-\\(])" +
+                  escapeRegExp(names[i]) +
+                  "(?:\\s*[:=]\\s*|\\s+-\\s+|\\s+)(-?\\d+(?:[.,]\\d+)?)(?:\\s*bài)?(?=$|[\\s,;·.\\)\\n])",
+                "i"
+              );
+              var cm = text.match(pat);
+              if (cm) {
+                parsed[ch.id] = cm[1];
+                break;
+              }
+            }
+          });
+
+          // 6. Incidents / errors
+          var incMatch = extractClause(
+            /(?:lỗi\s*\/\s*sự\s*cố|sự\s*cố|lỗi|trục\s*trặc|incident)\s*[:\-]\s*([^\n]+)/i
+          );
+          if (incMatch) {
+            // Trim trailing next-section markers if pasted on one line
+            incMatch = incMatch.split(/\.\s+(?=việc\s*hôm\s*nay|cần\s*anh\s*quyết|ghi\s*chú)/i)[0].trim();
+            parsed.incidents = incMatch.replace(/\.$/, "").trim();
+          }
+
+          // 7. Today's tasks
+          var taskMatch = extractClause(
+            /(?:việc\s*hôm\s*nay|công\s*việc\s*hôm\s*nay|hôm\s*nay\s*làm|todo)\s*[:\-]\s*([^\n]+)/i
+          );
+          if (taskMatch) {
+            taskMatch = taskMatch.split(/\.\s+(?=cần\s*anh\s*quyết|ghi\s*chú)/i)[0].trim();
+            parsed.today_tasks = taskMatch.replace(/\.$/, "").trim();
+          }
+
+          // 8. Owner decisions
+          var decMatch = extractClause(
+            /(?:cần\s*anh\s*quyết|cần\s*duyệt|chờ\s*quyết|xin\s*ý\s*kiến)\s*[:\-]\s*([^\n]+)/i
+          );
+          if (decMatch) {
+            decMatch = decMatch.split(/\.\s+(?=ghi\s*chú)/i)[0].trim();
+            parsed.owner_decisions = decMatch.replace(/\.$/, "").trim();
+          }
+
+          // 9. Free notes
+          var noteMatch = extractClause(/(?:ghi\s*chú|note)\s*[:\-]\s*([^\n]+)/i);
+          if (noteMatch) {
+            parsed.free_notes = noteMatch.trim();
+          }
+
+          // 10. Custom fields by exact label match "Label: value"
+          fields.forEach(function (f) {
+            if (parsed[f.id] !== undefined) return;
+            var customPat = new RegExp(
+              "(?:^|\\n)" + escapeRegExp(f.label) + "\\s*[:\\-]\\s*([^\\n]+)",
+              "i"
+            );
+            var mm = text.match(customPat);
+            if (mm && mm[1]) {
+              parsed[f.id] = mm[1].trim();
+            }
+          });
+
+          fields.forEach(function (f) {
+            if (parsed[f.id] !== undefined && String(parsed[f.id]).trim() !== "") {
+              matchedLabels.push(f.label);
+            }
+          });
+
+          return { parsed: parsed, matchedLabels: matchedLabels };
+        }
+
+        function formatFieldForOutput(field, rawValue) {
+          var val = sanitizeInline(rawValue);
+          if (!val) {
+            return field.required ? MISSING_PLACEHOLDER : "";
+          }
+          if (field.type === "currency") {
+            var p = parseCurrencyVN(val);
+            return p.valid ? formatCurrencyVN(p.value) : val;
+          }
+          if (field.type === "integer") {
+            var pi = parseIntegerStrict(val);
+            return pi.valid ? String(pi.value) : val;
+          }
+          return val;
+        }
+
+        function buildBriefing(fields, template, values, dateStr) {
+          var tpl = template || createDefaultTemplates()[0];
+          var byId = Object.create(null);
+          fields.forEach(function (f) {
+            byId[f.id] = f;
+          });
+
+          function getVal(id) {
+            var f = byId[id];
+            if (!f) return null;
+            return formatFieldForOutput(f, values[id]);
+          }
+
+          var lines = [];
+
+          // Line 1: Header + Date + Timestamp
+          var tsField = byId.data_timestamp;
+          var tsDisplay = tsField ? getVal("data_timestamp") : MISSING_PLACEHOLDER;
+          lines.push({
+            section: "HEADER",
+            text:
+              sanitizeInline(tpl.headerTitle || "Bản tin sáng 08:30") +
+              " · " +
+              dateStr +
+              " (chốt: " +
+              tsDisplay +
+              ")",
+          });
+
+          // Line 2: SỐ LIỆU main row (orders, revenue, top_product)
+          var metricParts = [];
+          if (byId.orders) metricParts.push(getVal("orders") + " đơn");
+          if (byId.revenue) metricParts.push("DT " + getVal("revenue"));
+          if (byId.top_product) metricParts.push("Top: " + getVal("top_product"));
+          lines.push({
+            section: "SỐ LIỆU",
+            text:
+              sanitizeInline(tpl.metricsLabel || "📊 SỐ LIỆU:") +
+              " " +
+              metricParts.join(" · "),
+          });
+
+          // Line 3: Channels (posts per channel)
+          var channelFields = fields.filter(function (f) {
+            return f.section === "channels";
+          });
+          if (channelFields.length > 0) {
+            var chParts = channelFields.map(function (ch) {
+              return ch.label + " " + formatFieldForOutput(ch, values[ch.id]);
+            });
+            lines.push({
+              section: "SỐ LIỆU",
+              text: "Bài đăng (" + channelFields.length + " kênh): " + chParts.join(" · "),
+            });
+          }
+
+          // Line 4: Incidents + any custom metrics fields
+          var extraMetrics = fields.filter(function (f) {
+            return (
+              f.section === "metrics" &&
+              f.id !== "orders" &&
+              f.id !== "revenue" &&
+              f.id !== "top_product" &&
+              f.id !== "incidents"
+            );
+          });
+          var incParts = [];
+          if (byId.incidents) {
+            incParts.push("Sự cố: " + getVal("incidents"));
+          }
+          extraMetrics.forEach(function (ef) {
+            var formatted = formatFieldForOutput(ef, values[ef.id]);
+            if (formatted) incParts.push(ef.label + ": " + formatted);
+          });
+          if (incParts.length > 0) {
+            lines.push({
+              section: "SỐ LIỆU",
+              text: incParts.join(" · "),
+            });
+          }
+
+          // Line 5: VIỆC HÔM NAY
+          var taskFields = fields.filter(function (f) {
+            return f.section === "tasks";
+          });
+          var taskParts = taskFields
+            .map(function (tf) {
+              var out = formatFieldForOutput(tf, values[tf.id]);
+              if (!out) return "";
+              return tf.id === "today_tasks" ? out : tf.label + ": " + out;
+            })
+            .filter(Boolean);
+          lines.push({
+            section: "VIỆC HÔM NAY",
+            text:
+              sanitizeInline(tpl.tasksLabel || "📋 VIỆC HÔM NAY:") +
+              " " +
+              (taskParts.length ? taskParts.join(" · ") : MISSING_PLACEHOLDER),
+          });
+
+          // Line 6: CẦN ANH QUYẾT
+          var decFields = fields.filter(function (f) {
+            return f.section === "decisions";
+          });
+          var decParts = decFields
+            .map(function (df) {
+              var out = formatFieldForOutput(df, values[df.id]);
+              if (!out) return "";
+              return df.id === "owner_decisions" ? out : df.label + ": " + out;
+            })
+            .filter(Boolean);
+          lines.push({
+            section: "CẦN ANH QUYẾT",
+            text:
+              sanitizeInline(tpl.decisionsLabel || "✅ CẦN ANH QUYẾT:") +
+              " " +
+              (decParts.length ? decParts.join(" · ") : MISSING_PLACEHOLDER),
+          });
+
+          // Line 7 (optional): Notes / custom notes
+          var noteFields = fields.filter(function (f) {
+            return f.section === "notes";
+          });
+          var noteParts = noteFields
+            .map(function (nf) {
+              var out = formatFieldForOutput(nf, values[nf.id]);
+              if (!out) return "";
+              return nf.id === "free_notes" ? out : nf.label + ": " + out;
+            })
+            .filter(Boolean);
+          if (noteParts.length > 0) {
+            lines.push({
+              section: "GHI CHÚ",
+              text: "Ghi chú: " + noteParts.join(" · "),
+            });
+          }
+
+          // Annotate line numbers & missing flags
+          var annotated = lines.map(function (line, idx) {
+            return {
+              lineNumber: idx + 1,
+              section: line.section,
+              text: line.text,
+              hasMissing: line.text.indexOf(MISSING_PLACEHOLDER) !== -1,
+            };
+          });
+
+          return {
+            lines: annotated,
+            plainText: annotated
+              .map(function (l) {
+                return l.text;
+              })
+              .join("\n"),
+          };
+        }
+
+        function validateBriefing(fields, template, values, dateStr) {
+          var briefing = buildBriefing(fields, template, values, dateStr);
+          var missingFields = [];
+          var numericErrors = [];
+          var fieldErrors = Object.create(null);
+          var warnings = [];
+          var checks = [];
+
+          // 1. Required fields check
+          fields.forEach(function (f) {
+            var raw = sanitizeInline(values[f.id]);
+            if (f.required && !raw) {
+              missingFields.push({ id: f.id, label: f.label });
+              fieldErrors[f.id] = "Thiếu bắt buộc";
+            }
+          });
+
+          if (missingFields.length === 0) {
+            checks.push({
+              id: "required",
+              status: "pass",
+              message: "Đủ toàn bộ trường bắt buộc",
+            });
+          } else {
+            checks.push({
+              id: "required",
+              status: "fail",
+              message:
+                "Thiếu " +
+                missingFields.length +
+                " trường bắt buộc: " +
+                missingFields
+                  .map(function (m) {
+                    return m.label;
+                  })
+                  .join(", "),
+            });
+          }
+
+          // 2. Timestamp check
+          var tsResult = validateTimestamp(values.data_timestamp);
+          var hasTimestampInOutput =
+            tsResult.valid && briefing.plainText.indexOf(tsResult.value) !== -1;
+          if (hasTimestampInOutput) {
+            checks.push({
+              id: "timestamp",
+              status: "pass",
+              message: "Có mốc thời gian chốt số liệu (" + tsResult.value + ")",
+            });
+          } else {
+            if (!fieldErrors.data_timestamp) {
+              fieldErrors.data_timestamp = tsResult.reason || "Thiếu giờ chốt";
+            }
+            checks.push({
+              id: "timestamp",
+              status: "fail",
+              message: tsResult.reason || "Thiếu mốc thời gian chốt số liệu trong bản tin",
+            });
+          }
+
+          // 3. Numeric & plausibility checks
+          var parsedOrders = null;
+          var parsedRevenue = null;
+
+          fields.forEach(function (f) {
+            var raw = String(values[f.id] == null ? "" : values[f.id]).trim();
+            if (!raw) return;
+
+            if (f.type === "integer") {
+              var pi = parseIntegerStrict(raw);
+              if (!pi.valid) {
+                numericErrors.push(f.label + ": " + pi.reason);
+                fieldErrors[f.id] = pi.reason;
+              } else if (pi.value < 0) {
+                numericErrors.push(f.label + ": không được âm (" + pi.value + ")");
+                fieldErrors[f.id] = "Không được âm";
+              } else if (f.section === "channels" && pi.value > 500) {
+                numericErrors.push(
+                  f.label + ": số bài đăng " + pi.value + " bất thường (tối đa 500 bài/ngày)"
+                );
+                fieldErrors[f.id] = "Số quá lớn bất thường";
+              } else if (f.id === "orders" && pi.value > 50000) {
+                numericErrors.push(
+                  f.label + ": số đơn " + pi.value + " bất thường cho cửa hàng gia đình"
+                );
+                fieldErrors[f.id] = "Số đơn bất thường";
+              } else if (f.id === "orders") {
+                parsedOrders = pi.value;
+              }
+            } else if (f.type === "currency") {
+              var pc = parseCurrencyVN(raw);
+              if (!pc.valid) {
+                numericErrors.push(f.label + ": " + pc.reason);
+                fieldErrors[f.id] = pc.reason;
+              } else if (pc.value < 0) {
+                numericErrors.push(
+                  f.label + ": doanh thu không được âm (" + formatCurrencyVN(pc.value) + ")"
+                );
+                fieldErrors[f.id] = "Doanh thu không được âm";
+              } else if (pc.value > 100000000000) {
+                numericErrors.push(f.label + ": doanh thu vượt mức hợp lý (> 100 tỷ/ngày)");
+                fieldErrors[f.id] = "Số tiền bất thường";
+              } else if (f.id === "revenue") {
+                parsedRevenue = pc.value;
+              }
+            }
+          });
+
+          if (parsedOrders !== null && parsedRevenue !== null) {
+            if (parsedOrders > 0 && parsedRevenue === 0) {
+              warnings.push("Có " + parsedOrders + " đơn nhưng doanh thu bằng 0đ — kiểm tra lại nếu cần.");
+            } else if (parsedOrders === 0 && parsedRevenue > 0) {
+              warnings.push("0 đơn hàng nhưng có doanh thu " + formatCurrencyVN(parsedRevenue) + " — kiểm tra lại.");
+            }
+          }
+
+          if (numericErrors.length === 0) {
+            checks.push({
+              id: "numeric",
+              status: "pass",
+              message: "Số liệu đúng định dạng và hợp lý (doanh thu ≥ 0, số đếm là số nguyên)",
+            });
+          } else {
+            numericErrors.forEach(function (err, idx) {
+              checks.push({
+                id: "numeric_" + idx,
+                status: "fail",
+                message: err,
+              });
+            });
+          }
+
+          // 4. Secrets / 64-char keys / internal links / phone numbers across ALL fields
+          var allKeys = [];
+          var allLinks = [];
+          var allPhones = [];
+
+          fields.forEach(function (f) {
+            var raw = String(values[f.id] == null ? "" : values[f.id]);
+            if (!raw.trim()) return;
+            var res = detectSensitiveInText(raw, f.label);
+            res.keys.forEach(function (k) {
+              allKeys.push(k);
+              fieldErrors[f.id] = "Chứa chuỗi giống khóa bí mật";
+            });
+            res.links.forEach(function (l) {
+              allLinks.push(l);
+              if (!fieldErrors[f.id]) fieldErrors[f.id] = "Chứa liên kết nội bộ / URL";
+            });
+            res.phones.forEach(function (p) {
+              allPhones.push(p);
+              if (!fieldErrors[f.id]) fieldErrors[f.id] = "Chứa số điện thoại";
+            });
+          });
+
+          if (allKeys.length === 0) {
+            checks.push({
+              id: "secrets",
+              status: "pass",
+              message: "Không phát hiện khóa bí mật hoặc token dài",
+            });
+          } else {
+            allKeys.forEach(function (k, idx) {
+              var lenNote = k.exact64
+                ? "đúng 64 ký tự — nghi là khóa thật"
+                : "đang có " + k.length + " ký tự, sai chuẩn 64 ký tự";
+              checks.push({
+                id: "secret_" + idx,
+                status: "fail",
+                message:
+                  'Phát hiện chuỗi giống khóa ở "' +
+                  k.field +
+                  '" (' +
+                  k.masked +
+                  ", " +
+                  lenNote +
+                  "). Khóa phải dài đúng 64 ký tự và KHÔNG BAO GIỜ dán vào bản tin.",
+              });
+            });
+          }
+
+          if (allLinks.length === 0) {
+            checks.push({
+              id: "links",
+              status: "pass",
+              message: "Không có liên kết nội bộ / URL trong bản tin",
+            });
+          } else {
+            checks.push({
+              id: "links",
+              status: "fail",
+              message:
+                "Phát hiện liên kết nội bộ / URL: " +
+                allLinks
+                  .map(function (l) {
+                    return l.match + " (" + l.field + ")";
+                  })
+                  .join(", "),
+            });
+          }
+
+          if (allPhones.length === 0) {
+            checks.push({
+              id: "phones",
+              status: "pass",
+              message: "Không có số điện thoại cá nhân trong bản tin",
+            });
+          } else {
+            checks.push({
+              id: "phones",
+              status: "fail",
+              message:
+                "Phát hiện số điện thoại: " +
+                allPhones
+                  .map(function (p) {
+                    return p.match + " (" + p.field + ")";
+                  })
+                  .join(", "),
+            });
+          }
+
+          // 5. Template rules: max 8 lines, required sections, max 1 emoji per section
+          var templateErrors = [];
+          if (briefing.lines.length > MAX_LINES) {
+            templateErrors.push(
+              "Bản tin có " + briefing.lines.length + " dòng (vượt quá tối đa " + MAX_LINES + " dòng)"
+            );
+          }
+
+          ["SỐ LIỆU", "VIỆC HÔM NAY", "CẦN ANH QUYẾT"].forEach(function (secName) {
+            if (briefing.plainText.indexOf(secName) === -1) {
+              templateErrors.push('Thiếu mục bắt buộc "' + secName + '" trong mẫu bản tin');
+            }
+          });
+
+          var emojiBySection = Object.create(null);
+          briefing.lines.forEach(function (l) {
+            emojiBySection[l.section] = (emojiBySection[l.section] || 0) + countEmojis(l.text);
+          });
+          Object.keys(emojiBySection).forEach(function (sec) {
+            if (emojiBySection[sec] > 1) {
+              templateErrors.push(
+                'Mục "' + sec + '" có ' + emojiBySection[sec] + " emoji (tối đa 1 emoji mỗi mục)"
+              );
+            }
+          });
+
+          if (templateErrors.length === 0) {
+            checks.push({
+              id: "template",
+              status: "pass",
+              message:
+                "Đúng mẫu chuẩn (" + briefing.lines.length + "/" + MAX_LINES + " dòng, tối đa 1 emoji/mục)",
+            });
+          } else {
+            templateErrors.forEach(function (te, idx) {
+              checks.push({
+                id: "template_" + idx,
+                status: "fail",
+                message: te,
+              });
+            });
+          }
+
+          warnings.forEach(function (w, idx) {
+            checks.push({
+              id: "warn_" + idx,
+              status: "warn",
+              message: w,
+            });
+          });
+
+          var failedChecks = checks.filter(function (c) {
+            return c.status === "fail";
+          });
+          var isPass = failedChecks.length === 0;
+
+          var otherIssueTags = [];
+          if (numericErrors.length > 0) otherIssueTags.push("số liệu sai");
+          if (allKeys.length > 0) otherIssueTags.push("có khóa bí mật");
+          if (allLinks.length > 0) otherIssueTags.push("có link nội bộ");
+          if (allPhones.length > 0) otherIssueTags.push("có SĐT");
+          if (!hasTimestampInOutput && missingFields.every(function (m) { return m.id !== "data_timestamp"; })) {
+            otherIssueTags.push("giờ chốt sai");
+          }
+          if (templateErrors.length > 0) otherIssueTags.push("sai chuẩn mẫu");
+
+          var oneLineLog = formatOneLineLog(dateStr, isPass, missingFields, otherIssueTags);
+
+          return {
+            isPass: isPass,
+            verdict: isPass ? "ĐẠT" : "CHƯA ĐẠT",
+            briefing: briefing,
+            missingFields: missingFields,
+            missingCount: missingFields.length,
+            failedCount: failedChecks.length,
+            fieldErrors: fieldErrors,
+            checks: checks,
+            secretFindings: allKeys,
+            oneLineLog: oneLineLog,
+          };
+        }
+
+        function formatOneLineLog(dateStr, isPass, missingFields, otherIssueTags) {
+          var status = isPass ? "ĐẠT" : "CHƯA ĐẠT";
+          var missingPart = "không thiếu";
+          if (!isPass) {
+            if (missingFields && missingFields.length > 0) {
+              missingPart =
+                "thiếu: " +
+                missingFields
+                  .map(function (m) {
+                    return m.label;
+                  })
+                  .join(", ");
+              if (otherIssueTags && otherIssueTags.length > 0) {
+                missingPart += " (" + otherIssueTags.join(", ") + ")";
+              }
+            } else if (otherIssueTags && otherIssueTags.length > 0) {
+              missingPart = "đủ trường (lỗi: " + otherIssueTags.join(", ") + ")";
+            } else {
+              missingPart = "chưa đạt kiểm tra";
+            }
+          }
+          return "BẢN TIN · " + dateStr + " · " + status + " · " + missingPart;
+        }
+
+        function pushHistoryItem(historyList, item) {
+          var next = [item].concat(Array.isArray(historyList) ? historyList : []);
+          return next.slice(0, MAX_HISTORY);
+        }
+
+        function validateImportPayload(jsonStr) {
+          var data;
+          try {
+            data = JSON.parse(jsonStr);
+          } catch (e) {
+            return { ok: false, error: "JSON không đúng cú pháp." };
+          }
+          if (!data || typeof data !== "object") {
+            return { ok: false, error: "Tệp JSON phải là một đối tượng cấu hình hợp lệ." };
+          }
+          if (!Array.isArray(data.fields) || data.fields.length === 0) {
+            return { ok: false, error: 'Thiếu danh sách trường "fields" hợp lệ.' };
+          }
+          var validTypes = { text: 1, integer: 1, currency: 1, timestamp: 1 };
+          var validSections = { meta: 1, metrics: 1, channels: 1, tasks: 1, decisions: 1, notes: 1 };
+          var cleanFields = [];
+          for (var i = 0; i < data.fields.length; i++) {
+            var f = data.fields[i];
+            if (!f || typeof f.id !== "string" || typeof f.label !== "string" || !f.label.trim()) {
+              return { ok: false, error: "Một trường trong JSON thiếu id hoặc tên." };
+            }
+            cleanFields.push({
+              id: f.id.trim(),
+              label: f.label.trim(),
+              type: validTypes[f.type] ? f.type : "text",
+              section: validSections[f.section] ? f.section : "notes",
+              required: Boolean(f.required),
+              system: Boolean(f.system),
+              aliases: Array.isArray(f.aliases) ? f.aliases.map(String) : undefined,
+              placeholder: typeof f.placeholder === "string" ? f.placeholder : "",
+            });
+          }
+
+          var cleanTemplates =
+            Array.isArray(data.templates) && data.templates.length > 0
+              ? data.templates.map(function (t, idx) {
+                  return {
+                    id: typeof t.id === "string" && t.id ? t.id : "tpl_" + idx,
+                    name: typeof t.name === "string" && t.name.trim() ? t.name.trim() : "Mẫu " + (idx + 1),
+                    headerTitle: typeof t.headerTitle === "string" ? t.headerTitle : "Bản tin sáng 08:30",
+                    metricsLabel: typeof t.metricsLabel === "string" ? t.metricsLabel : "📊 SỐ LIỆU:",
+                    tasksLabel: typeof t.tasksLabel === "string" ? t.tasksLabel : "📋 VIỆC HÔM NAY:",
+                    decisionsLabel:
+                      typeof t.decisionsLabel === "string" ? t.decisionsLabel : "✅ CẦN ANH QUYẾT:",
+                  };
+                })
+              : createDefaultTemplates();
+
+          var activeTemplateId =
+            typeof data.activeTemplateId === "string" &&
+            cleanTemplates.some(function (t) {
+              return t.id === data.activeTemplateId;
+            })
+              ? data.activeTemplateId
+              : cleanTemplates[0].id;
+
+          var cleanHistory = Array.isArray(data.history)
+            ? data.history.slice(0, MAX_HISTORY)
+            : null;
+
+          return {
+            ok: true,
+            payload: {
+              fields: cleanFields,
+              templates: cleanTemplates,
+              activeTemplateId: activeTemplateId,
+              history: cleanHistory,
+            },
+          };
+        }
+
+        root.BriefingEngine = {
+          MISSING_PLACEHOLDER: MISSING_PLACEHOLDER,
+          MAX_LINES: MAX_LINES,
+          MAX_HISTORY: MAX_HISTORY,
+          REQUIRED_KEY_LENGTH: REQUIRED_KEY_LENGTH,
+          createDefaultFields: createDefaultFields,
+          createDefaultTemplates: createDefaultTemplates,
+          formatDateVN: formatDateVN,
+          formatTimeHM: formatTimeHM,
+          formatCurrencyVN: formatCurrencyVN,
+          sanitizeInline: sanitizeInline,
+          countEmojis: countEmojis,
+          parseIntegerStrict: parseIntegerStrict,
+          parseCurrencyVN: parseCurrencyVN,
+          validateTimestamp: validateTimestamp,
+          detectSensitiveInText: detectSensitiveInText,
+          parseRawText: parseRawText,
+          buildBriefing: buildBriefing,
+          validateBriefing: validateBriefing,
+          formatOneLineLog: formatOneLineLog,
+          pushHistoryItem: pushHistoryItem,
+          validateImportPayload: validateImportPayload,
+        };
+      })(typeof window !== "undefined" ? window : globalThis);
+    </script>
+
+    <!-- APPLICATION UI CONTROLLER -->
+    <script id="briefing-app">
+      (function () {
+        "use strict";
+
+        var E = window.BriefingEngine;
+        var STORAGE_KEY = "ban_soan_ban_tin_sang_v1";
+
+        var SAMPLE_GOOD_RAW =
+          "Chốt số lúc: 08:15\n" +
+          "Hôm qua: 42 đơn hàng, doanh thu 18.450.000đ\n" +
+          "Bán chạy nhất: Trà sen hộp 250g (19 hộp)\n" +
+          "Bài đăng: Facebook 2, Zalo 1, TikTok 3, Instagram 1, Shopee 2\n" +
+          "Sự cố: Không có\n" +
+          "Việc hôm nay: Gói 15 đơn sỉ giao trước 11h; kiểm kho trà nhài\n" +
+          "Cần anh quyết: Duyệt nhập thêm 30kg trà sen và mức giảm combo cuối tuần\n" +
+          "Ghi chú: Khách sỉ Quận 3 hẹn lấy hàng 14h";
+
+        var SAMPLE_BAD_RAW =
+          "Hôm qua: 12.5 đơn hàng, doanh thu -500.000đ\n" +
+          "Bán chạy nhất: Trà sen hộp 250g\n" +
+          "Bài đăng: Facebook 2, TikTok 3\n" +
+          "Sự cố: Lỗi đồng bộ kho xem ở https://docs.google.com/spreadsheets/d/noi-bo\n" +
+          "Việc hôm nay: Gọi lại khách 0912 345 678 xác nhận đơn\n" +
+          "Cần anh quyết: Đổi khóa API_KEY=sk-proj-9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c";
+
+        var SVG_PASS =
+          '<svg class="icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+        var SVG_FAIL =
+          '<svg class="icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+        var SVG_WARN =
+          '<svg class="icon check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+
+        function getInitialState() {
+          var fallback = {
+            fields: E.createDefaultFields(),
+            templates: E.createDefaultTemplates(),
+            activeTemplateId: "tpl_default",
+            briefingDate: E.formatDateVN(new Date()),
+            values: {},
+            history: [],
+          };
+          try {
+            var saved = localStorage.getItem(STORAGE_KEY);
+            if (!saved) return fallback;
+            var parsed = JSON.parse(saved);
+            if (!parsed || typeof parsed !== "object") return fallback;
+            return {
+              fields:
+                Array.isArray(parsed.fields) && parsed.fields.length > 0
+                  ? parsed.fields
+                  : fallback.fields,
+              templates:
+                Array.isArray(parsed.templates) && parsed.templates.length > 0
+                  ? parsed.templates
+                  : fallback.templates,
+              activeTemplateId: parsed.activeTemplateId || fallback.activeTemplateId,
+              briefingDate: parsed.briefingDate || fallback.briefingDate,
+              values: parsed.values && typeof parsed.values === "object" ? parsed.values : {},
+              history: Array.isArray(parsed.history) ? parsed.history.slice(0, E.MAX_HISTORY) : [],
+            };
+          } catch (e) {
+            return fallback;
+          }
+        }
+
+        var state = getInitialState();
+        var activeView = "compose";
+        var lastValidation = null;
+
+        function persistState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {
+            // Storage quota exceeded or blocked
+          }
+        }
+
+        function getActiveTemplate() {
+          for (var i = 0; i < state.templates.length; i++) {
+            if (state.templates[i].id === state.activeTemplateId) {
+              return state.templates[i];
+            }
+          }
+          return state.templates[0];
+        }
+
+        function escapeHtml(str) {
+          return String(str == null ? "" : str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function copyTextToClipboard(text) {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            return navigator.clipboard.writeText(text).catch(function () {
+              return fallbackCopy(text);
+            });
+          }
+          return Promise.resolve(fallbackCopy(text));
+        }
+
+        function fallbackCopy(text) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          if (!ok) throw new Error("Copy failed");
+        }
+
+        function showToast(elId, msg, isError) {
+          var el = document.getElementById(elId);
+          if (!el) return;
+          el.textContent = msg;
+          el.className = "inline-toast" + (isError ? " is-error" : "");
+          clearTimeout(el._timer);
+          el._timer = setTimeout(function () {
+            el.textContent = "";
+          }, 4200);
+        }
+
+        /* ---- VIEW SWITCHING ---- */
+        function switchView(viewName) {
+          activeView = viewName;
+          var panels = document.querySelectorAll(".view-panel");
+          panels.forEach(function (p) {
+            p.classList.toggle("active", p.id === "view-" + viewName);
+          });
+          var tabs = document.querySelectorAll("[data-view]");
+          tabs.forEach(function (btn) {
+            btn.setAttribute("aria-selected", btn.getAttribute("data-view") === viewName ? "true" : "false");
+          });
+          if (viewName === "history") renderHistory();
+          if (viewName === "settings") renderSettings();
+        }
+
+        /* ---- COMPOSER FORM RENDER ---- */
+        function renderComposerForm() {
+          var container = document.getElementById("composer-form-container");
+          var metaFields = state.fields.filter(function (f) { return f.section === "meta"; });
+          var metricFields = state.fields.filter(function (f) { return f.section === "metrics"; });
+          var channelFields = state.fields.filter(function (f) { return f.section === "channels"; });
+          var taskFields = state.fields.filter(function (f) { return f.section === "tasks"; });
+          var decFields = state.fields.filter(function (f) { return f.section === "decisions"; });
+          var noteFields = state.fields.filter(function (f) { return f.section === "notes"; });
+
+          var html = "";
+
+          // Block 1: Date & Timestamp
+          html += '<div class="section-block">';
+          html += '<div class="section-head"><h3 class="section-title">Thời gian bản tin</h3></div>';
+          html += '<div class="field-grid">';
+          html +=
+            '<div class="field">' +
+            '<div class="field-label-row"><label class="field-label" for="input-briefing-date">Ngày bản tin</label></div>' +
+            '<input id="input-briefing-date" type="text" class="input mono" value="' +
+            escapeHtml(state.briefingDate) +
+            '" placeholder="DD/MM/YYYY" />' +
+            "</div>";
+
+          metaFields.forEach(function (f) {
+            var val = state.values[f.id] || "";
+            html +=
+              '<div class="field">' +
+              '<div class="field-label-row">' +
+              '<label class="field-label" for="field-' + escapeHtml(f.id) + '">' +
+              escapeHtml(f.label) +
+              (f.required ? '<span class="req-mark" aria-hidden="true">*</span>' : "") +
+              "</label>" +
+              "</div>" +
+              '<div class="input-row">' +
+              '<input id="field-' + escapeHtml(f.id) + '" data-field-id="' + escapeHtml(f.id) + '" type="text" class="input mono" value="' + escapeHtml(val) + '" placeholder="' + escapeHtml(f.placeholder || "08:15") + '" />' +
+              '<button type="button" id="btn-now-ts" class="btn btn-secondary btn-sm">Lấy giờ</button>' +
+              "</div>" +
+              '<span class="field-error-text" data-err-for="' + escapeHtml(f.id) + '"></span>' +
+              "</div>";
+          });
+          html += "</div></div>";
+
+          // Block 2: Metrics
+          html += '<div class="section-block">';
+          html += '<div class="section-head"><h3 class="section-title">Số liệu hôm qua</h3></div>';
+          html += '<div class="field-grid">';
+          metricFields.forEach(function (f) {
+            var val = state.values[f.id] || "";
+            var isFull = f.id === "incidents" || f.id === "top_product";
+            var extraClass = f.type === "integer" || f.type === "currency" ? " mono" : "";
+            html +=
+              '<div class="field' + (isFull ? " field-full" : "") + '">' +
+              '<div class="field-label-row">' +
+              '<label class="field-label" for="field-' + escapeHtml(f.id) + '">' +
+              escapeHtml(f.label) +
+              (f.required ? '<span class="req-mark" aria-hidden="true">*</span>' : "") +
+              "</label>" +
+              "</div>" +
+              '<input id="field-' + escapeHtml(f.id) + '" data-field-id="' + escapeHtml(f.id) + '" type="text" inputmode="' + (f.type === "integer" ? "numeric" : "text") + '" class="input' + extraClass + '" value="' + escapeHtml(val) + '" placeholder="' + escapeHtml(f.placeholder || "") + '" />' +
+              (f.type === "currency"
+                ? '<span class="field-hint tabular" data-currency-preview="' + escapeHtml(f.id) + '"></span>'
+                : "") +
+              '<span class="field-error-text" data-err-for="' + escapeHtml(f.id) + '"></span>' +
+              "</div>";
+          });
+          html += "</div></div>";
+
+          // Block 3: Channels (5 default editable channels)
+          if (channelFields.length > 0) {
+            html += '<div class="section-block">';
+            html +=
+              '<div class="section-head">' +
+              '<h3 class="section-title">Số bài đã đăng theo kênh (' + channelFields.length + " kênh)</h3>" +
+              '<span class="field-hint">Nhập số nguyên ≥ 0</span>' +
+              "</div>";
+            html += '<div class="field-grid-channels">';
+            channelFields.forEach(function (f) {
+              var val = state.values[f.id] || "";
+              html +=
+                '<div class="field">' +
+                '<div class="field-label-row">' +
+                '<label class="field-label" for="field-' + escapeHtml(f.id) + '">' +
+                escapeHtml(f.label) +
+                (f.required ? '<span class="req-mark" aria-hidden="true">*</span>' : "") +
+                "</label>" +
+                "</div>" +
+                '<input id="field-' + escapeHtml(f.id) + '" data-field-id="' + escapeHtml(f.id) + '" type="text" inputmode="numeric" class="input mono" value="' + escapeHtml(val) + '" placeholder="' + escapeHtml(f.placeholder || "0") + '" />' +
+                '<span class="field-error-text" data-err-for="' + escapeHtml(f.id) + '"></span>' +
+                "</div>";
+            });
+            html += "</div></div>";
+          }
+
+          // Block 4: Tasks, Decisions, Notes
+          html += '<div class="section-block">';
+          html += '<div class="section-head"><h3 class="section-title">Việc hôm nay &amp; Cần anh quyết</h3></div>';
+          html += '<div class="field-grid">';
+          taskFields.concat(decFields, noteFields).forEach(function (f) {
+            var val = state.values[f.id] || "";
+            var useTextarea = f.id === "free_notes" || f.id === "today_tasks" || f.id === "owner_decisions";
+            html +=
+              '<div class="field field-full">' +
+              '<div class="field-label-row">' +
+              '<label class="field-label" for="field-' + escapeHtml(f.id) + '">' +
+              escapeHtml(f.label) +
+              (f.required ? '<span class="req-mark" aria-hidden="true">*</span>' : "") +
+              "</label>" +
+              "</div>";
+            if (useTextarea) {
+              html +=
+                '<textarea id="field-' + escapeHtml(f.id) + '" data-field-id="' + escapeHtml(f.id) + '" class="textarea" rows="2" placeholder="' + escapeHtml(f.placeholder || "") + '">' +
+                escapeHtml(val) +
+                "</textarea>";
+            } else {
+              html +=
+                '<input id="field-' + escapeHtml(f.id) + '" data-field-id="' + escapeHtml(f.id) + '" type="text" class="input" value="' + escapeHtml(val) + '" placeholder="' + escapeHtml(f.placeholder || "") + '" />';
+            }
+            html += '<span class="field-error-text" data-err-for="' + escapeHtml(f.id) + '"></span>';
+            html += "</div>";
+          });
+          html += "</div></div>";
+
+          container.innerHTML = html;
+
+          // Bind input listeners
+          var dateInput = document.getElementById("input-briefing-date");
+          if (dateInput) {
+            dateInput.addEventListener("input", function (e) {
+              state.briefingDate = e.target.value.trim() || E.formatDateVN(new Date());
+              persistState();
+              updateValidationUI();
+            });
+          }
+
+          var nowBtn = document.getElementById("btn-now-ts");
+          if (nowBtn) {
+            nowBtn.addEventListener("click", function () {
+              var nowVal = E.formatTimeHM(new Date());
+              state.values.data_timestamp = nowVal;
+              var tsEl = document.getElementById("field-data_timestamp");
+              if (tsEl) tsEl.value = nowVal;
+              persistState();
+              updateValidationUI();
+            });
+          }
+
+          var fieldInputs = container.querySelectorAll("[data-field-id]");
+          fieldInputs.forEach(function (inp) {
+            inp.addEventListener("input", function (e) {
+              var id = e.target.getAttribute("data-field-id");
+              state.values[id] = e.target.value;
+              persistState();
+              updateValidationUI();
+            });
+          });
+        }
+
+        /* ---- LIVE VALIDATION & PREVIEW RENDER ---- */
+        function updateValidationUI() {
+          var tpl = getActiveTemplate();
+          var res = E.validateBriefing(state.fields, tpl, state.values, state.briefingDate);
+          lastValidation = res;
+
+          // Update verdict bar
+          var vBar = document.getElementById("verdict-bar");
+          var vIcon = document.getElementById("verdict-icon");
+          var vLabel = document.getElementById("verdict-label");
+          var vSummary = document.getElementById("verdict-summary");
+
+          vBar.className = "verdict-bar " + (res.isPass ? "pass" : "fail");
+          vIcon.innerHTML = res.isPass ? SVG_PASS : SVG_FAIL;
+          vLabel.textContent = res.verdict;
+          vSummary.textContent = res.isPass
+            ? "Sẵn sàng chép gửi"
+            : "Thiếu " + res.missingCount + " trường · " + res.failedCount + " mục chưa đạt";
+
+          // Line counter
+          var counterEl = document.getElementById("line-counter");
+          counterEl.textContent = res.briefing.lines.length + "/" + E.MAX_LINES + " dòng";
+          counterEl.style.color =
+            res.briefing.lines.length > E.MAX_LINES ? "var(--fail)" : "var(--text-subtle)";
+
+          // Briefing preview with CHƯA CÓ SỐ highlighted in red
+          var previewEl = document.getElementById("briefing-preview");
+          previewEl.innerHTML = res.briefing.lines
+            .map(function (line) {
+              var escaped = escapeHtml(line.text).replace(
+                new RegExp(escapeHtml(E.MISSING_PLACEHOLDER), "g"),
+                '<span class="missing-token">' + E.MISSING_PLACEHOLDER + "</span>"
+              );
+              return (
+                '<div class="briefing-line">' +
+                '<span class="briefing-lineno">' + line.lineNumber + "</span>" +
+                '<span class="briefing-text">' + escaped + "</span>" +
+                "</div>"
+              );
+            })
+            .join("");
+
+          // Dedicated 64-char key warning callout when key-like string detected
+          var secretBox = document.getElementById("secret-alert-container");
+          if (res.secretFindings.length > 0) {
+            var details = res.secretFindings
+              .map(function (k) {
+                return (
+                  'Ô "' +
+                  escapeHtml(k.field) +
+                  '": ' +
+                  escapeHtml(k.masked) +
+                  " (" +
+                  k.length +
+                  " ký tự)"
+                );
+              })
+              .join(" · ");
+            secretBox.innerHTML =
+              '<div class="secret-alert" role="alert">' +
+              "<strong>Cảnh báo khóa bí mật — KHÔNG được dán vào bản tin</strong>" +
+              "Khóa hợp lệ phải dài đúng 64 ký tự và tuyệt đối không bao giờ dán vào bản tin sáng. " +
+              "Đã phát hiện: " +
+              details +
+              "." +
+              "</div>";
+          } else {
+            secretBox.innerHTML = "";
+          }
+
+          // Check list
+          var listEl = document.getElementById("check-list");
+          listEl.innerHTML = res.checks
+            .map(function (c) {
+              var cls = c.status === "pass" ? "is-pass" : c.status === "warn" ? "is-warn" : "is-fail";
+              var icon = c.status === "pass" ? SVG_PASS : c.status === "warn" ? SVG_WARN : SVG_FAIL;
+              return (
+                '<li class="check-item ' + cls + '">' +
+                icon +
+                "<span>" + escapeHtml(c.message) + "</span>" +
+                "</li>"
+              );
+            })
+            .join("");
+
+          // One-line log
+          document.getElementById("one-line-log").textContent = res.oneLineLog;
+
+          // Gate both Copy buttons strictly on ĐẠT
+          document.getElementById("main-copy-btn").disabled = !res.isPass;
+          document.getElementById("topbar-copy-btn").disabled = !res.isPass;
+
+          // Inline field error highlights & currency formatting hints
+          state.fields.forEach(function (f) {
+            var inp = document.getElementById("field-" + f.id);
+            var errEl = document.querySelector('[data-err-for="' + f.id + '"]');
+            var errMsg = res.fieldErrors[f.id] || "";
+            if (inp) {
+              inp.classList.toggle("is-invalid", Boolean(errMsg));
+              inp.setAttribute("aria-invalid", errMsg ? "true" : "false");
+            }
+            if (errEl) {
+              errEl.textContent = errMsg;
+            }
+            if (f.type === "currency") {
+              var hintEl = document.querySelector('[data-currency-preview="' + f.id + '"]');
+              if (hintEl) {
+                var raw = String(state.values[f.id] || "").trim();
+                var parsed = E.parseCurrencyVN(raw);
+                hintEl.textContent =
+                  raw && parsed.valid ? "Hiển thị: " + E.formatCurrencyVN(parsed.value) : "";
+              }
+            }
+          });
+
+          updateHistoryCounters();
+        }
+
+        function updateHistoryCounters() {
+          var count = state.history.length;
+          document.getElementById("nav-history-count").textContent = String(count);
+          document.getElementById("mobile-history-count").textContent = String(count);
+        }
+
+        function recordHistory(actionNote) {
+          if (!lastValidation) return;
+          var item = {
+            id: "h_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            savedAt: E.formatDateVN(new Date()) + " " + E.formatTimeHM(new Date()),
+            briefingDate: state.briefingDate,
+            verdict: lastValidation.verdict,
+            isPass: lastValidation.isPass,
+            missingCount: lastValidation.missingCount,
+            missingLabels: lastValidation.missingFields.map(function (m) {
+              return m.label;
+            }),
+            oneLineLog: lastValidation.oneLineLog,
+            plainText: lastValidation.briefing.plainText,
+            values: JSON.parse(JSON.stringify(state.values)),
+            actionNote: actionNote || "Lưu kiểm tra",
+          };
+          state.history = E.pushHistoryItem(state.history, item);
+          persistState();
+          updateHistoryCounters();
+        }
+
+        function handleCopyBriefing() {
+          if (!lastValidation || !lastValidation.isPass) {
+            showToast("copy-toast", "Chưa đạt kiểm tra — chưa thể chép bản tin.", true);
+            return;
+          }
+          copyTextToClipboard(lastValidation.briefing.plainText)
+            .then(function () {
+              recordHistory("Đã chép gửi");
+              showToast(
+                "copy-toast",
+                "Đã chép bản tin lúc " + E.formatTimeHM(new Date()) + " và lưu vào lịch sử.",
+                false
+              );
+            })
+            .catch(function () {
+              recordHistory("Đã ghi lịch sử");
+              showToast("copy-toast", "Không thể truy cập clipboard tự động; hãy bôi đen chép thủ công.", true);
+            });
+        }
+
+        /* ---- HISTORY RENDER ---- */
+        function renderHistory() {
+          var summaryEl = document.getElementById("history-summary");
+          var contentEl = document.getElementById("history-content");
+          var total = state.history.length;
+          var passCount = state.history.filter(function (h) { return h.isPass; }).length;
+          var totalMissing = state.history.reduce(function (acc, h) {
+            return acc + (Number(h.missingCount) || 0);
+          }, 0);
+
+          summaryEl.innerHTML =
+            '<div class="stat-cell">' +
+            '<div class="stat-label">Bản tin đã lưu (tối đa 14)</div>' +
+            '<div class="stat-value tabular">' + total + " / 14</div>" +
+            "</div>" +
+            '<div class="stat-cell">' +
+            '<div class="stat-label">Số bản tin ĐẠT</div>' +
+            '<div class="stat-value tabular" style="color: var(--pass);">' + passCount + "</div>" +
+            "</div>" +
+            '<div class="stat-cell">' +
+            '<div class="stat-label">Tổng lượt thiếu trường</div>' +
+            '<div class="stat-value tabular" style="color: ' + (totalMissing > 0 ? "var(--fail)" : "var(--text)") + ';">' + totalMissing + "</div>" +
+            "</div>";
+
+          if (total === 0) {
+            contentEl.innerHTML =
+              '<div class="empty-state">' +
+              "<p>Chưa có bản tin nào được lưu trong 14 lần gần nhất.</p>" +
+              '<button type="button" id="btn-go-compose" class="btn btn-primary btn-sm">Quay lại soạn bản tin</button>' +
+              "</div>";
+            var goBtn = document.getElementById("btn-go-compose");
+            if (goBtn) {
+              goBtn.addEventListener("click", function () {
+                switchView("compose");
+              });
+            }
+            return;
+          }
+
+          var rowsHtml = state.history
+            .map(function (h) {
+              var missingText =
+                h.missingCount > 0
+                  ? h.missingCount +
+                    " trường" +
+                    (h.missingLabels && h.missingLabels.length
+                      ? " (" + escapeHtml(h.missingLabels.join(", ")) + ")"
+                      : "")
+                  : "0 trường";
+              return (
+                "<tr>" +
+                '<td class="mono">' +
+                escapeHtml(h.briefingDate) +
+                '<div class="field-hint">' + escapeHtml(h.savedAt) + " · " + escapeHtml(h.actionNote || "") + "</div>" +
+                "</td>" +
+                '<td><span class="status-text ' + (h.isPass ? "pass" : "fail") + '">' + escapeHtml(h.verdict) + "</span></td>" +
+                '<td class="tabular" style="color: ' + (h.missingCount > 0 ? "var(--fail)" : "var(--text-muted)") + '; font-weight: ' + (h.missingCount > 0 ? "600" : "400") + ';">' + missingText + "</td>" +
+                '<td class="history-log-cell">' + escapeHtml(h.oneLineLog) + "</td>" +
+                '<td><div class="row-actions">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-hist-load="' + escapeHtml(h.id) + '" aria-label="Nạp lại bản tin ngày ' + escapeHtml(h.briefingDate) + '">Nạp lại</button>' +
+                '<button type="button" class="btn btn-danger-ghost btn-sm" data-hist-del="' + escapeHtml(h.id) + '" aria-label="Xóa bản tin ngày ' + escapeHtml(h.briefingDate) + '">Xóa</button>' +
+                "</div></td>" +
+                "</tr>"
+              );
+            })
+            .join("");
+
+          contentEl.innerHTML =
+            '<div class="table-wrap">' +
+            '<table class="history-table">' +
+            "<thead><tr>" +
+            "<th>Ngày / Lưu lúc</th>" +
+            "<th>Kết quả</th>" +
+            "<th>Số trường thiếu</th>" +
+            "<th>Dòng nhật ký</th>" +
+            '<th style="text-align:right;">Thao tác</th>' +
+            "</tr></thead>" +
+            "<tbody>" + rowsHtml + "</tbody>" +
+            "</table></div>";
+
+          contentEl.querySelectorAll("[data-hist-load]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-hist-load");
+              var found = state.history.find(function (h) { return h.id === id; });
+              if (!found) return;
+              state.briefingDate = found.briefingDate;
+              state.values = JSON.parse(JSON.stringify(found.values || {}));
+              persistState();
+              renderComposerForm();
+              updateValidationUI();
+              switchView("compose");
+              showToast("copy-toast", "Đã nạp lại bản tin ngày " + found.briefingDate + ".", false);
+            });
+          });
+
+          contentEl.querySelectorAll("[data-hist-del]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-hist-del");
+              state.history = state.history.filter(function (h) { return h.id !== id; });
+              persistState();
+              updateHistoryCounters();
+              renderHistory();
+            });
+          });
+        }
+
+        /* ---- SETTINGS RENDER ---- */
+        function renderSettings() {
+          // 1. Fields list
+          var listEl = document.getElementById("settings-fields-list");
+          listEl.innerHTML = state.fields
+            .map(function (f, idx) {
+              var isTs = f.id === "data_timestamp";
+              return (
+                '<div class="field-config-row" data-cfg-idx="' + idx + '">' +
+                '<input type="text" class="input" data-cfg-label="' + idx + '" value="' + escapeHtml(f.label) + '" aria-label="Tên trường ' + escapeHtml(f.label) + '" />' +
+                '<select class="select" data-cfg-type="' + idx + '" ' + (isTs ? "disabled" : "") + ' aria-label="Kiểu dữ liệu của ' + escapeHtml(f.label) + '">' +
+                (isTs
+                  ? '<option value="timestamp" selected>Mốc giờ</option>'
+                  : '<option value="text"' + (f.type === "text" ? " selected" : "") + '>Văn bản</option>' +
+                    '<option value="integer"' + (f.type === "integer" ? " selected" : "") + '>Số nguyên</option>' +
+                    '<option value="currency"' + (f.type === "currency" ? " selected" : "") + '>Tiền tệ (đ)</option>') +
+                "</select>" +
+                '<select class="select" data-cfg-sec="' + idx + '" ' + (isTs ? "disabled" : "") + ' aria-label="Nhóm của ' + escapeHtml(f.label) + '">' +
+                (isTs
+                  ? '<option value="meta" selected>Thời gian</option>'
+                  : '<option value="metrics"' + (f.section === "metrics" ? " selected" : "") + '>Số liệu</option>' +
+                    '<option value="channels"' + (f.section === "channels" ? " selected" : "") + '>Kênh đăng bài</option>' +
+                    '<option value="tasks"' + (f.section === "tasks" ? " selected" : "") + '>Việc hôm nay</option>' +
+                    '<option value="decisions"' + (f.section === "decisions" ? " selected" : "") + '>Cần anh quyết</option>' +
+                    '<option value="notes"' + (f.section === "notes" ? " selected" : "") + '>Ghi chú</option>') +
+                "</select>" +
+                '<label class="checkbox-label">' +
+                '<input type="checkbox" data-cfg-req="' + idx + '" ' + (f.required ? "checked" : "") + (isTs ? " disabled" : "") + " />" +
+                "Bắt buộc" +
+                "</label>" +
+                '<div class="row-actions">' +
+                '<button type="button" class="btn btn-ghost btn-sm" data-cfg-up="' + idx + '" ' + (idx === 0 ? "disabled" : "") + ' aria-label="Đưa ' + escapeHtml(f.label) + ' lên">↑</button>' +
+                '<button type="button" class="btn btn-ghost btn-sm" data-cfg-down="' + idx + '" ' + (idx === state.fields.length - 1 ? "disabled" : "") + ' aria-label="Đưa ' + escapeHtml(f.label) + ' xuống">↓</button>' +
+                '<button type="button" class="btn btn-danger-ghost btn-sm" data-cfg-del="' + idx + '" ' + (f.system ? "disabled" : "") + ' aria-label="Xóa trường ' + escapeHtml(f.label) + '">Xóa</button>' +
+                "</div>" +
+                "</div>"
+              );
+            })
+            .join("");
+
+          listEl.querySelectorAll("[data-cfg-label]").forEach(function (inp) {
+            inp.addEventListener("input", function () {
+              var i = Number(inp.getAttribute("data-cfg-label"));
+              state.fields[i].label = inp.value;
+              persistState();
+              renderComposerForm();
+              updateValidationUI();
+            });
+          });
+          listEl.querySelectorAll("[data-cfg-type]").forEach(function (sel) {
+            sel.addEventListener("change", function () {
+              var i = Number(sel.getAttribute("data-cfg-type"));
+              state.fields[i].type = sel.value;
+              persistState();
+              renderComposerForm();
+              updateValidationUI();
+            });
+          });
+          listEl.querySelectorAll("[data-cfg-sec]").forEach(function (sel) {
+            sel.addEventListener("change", function () {
+              var i = Number(sel.getAttribute("data-cfg-sec"));
+              state.fields[i].section = sel.value;
+              persistState();
+              renderComposerForm();
+              updateValidationUI();
+            });
+          });
+          listEl.querySelectorAll("[data-cfg-req]").forEach(function (chk) {
+            chk.addEventListener("change", function () {
+              var i = Number(chk.getAttribute("data-cfg-req"));
+              state.fields[i].required = chk.checked;
+              persistState();
+              renderComposerForm();
+              updateValidationUI();
+            });
+          });
+          listEl.querySelectorAll("[data-cfg-up]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var i = Number(btn.getAttribute("data-cfg-up"));
+              if (i <= 0) return;
+              var tmp = state.fields[i - 1];
+              state.fields[i - 1] = state.fields[i];
+              state.fields[i] = tmp;
+              persistState();
+              renderSettings();
+              renderComposerForm();
+              updateValidationUI();
+            });
+          });
+          listEl.querySelectorAll("[data-cfg-down]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var i = Number(btn.getAttribute("data-cfg-down"));
+              if (i >= state.fields.length - 1) return;
+              var tmp = state.fields[i + 1];
+              state.fields[i + 1] = state.fields[i];
+              state.fields[i] = tmp;
+              persistState();
+              renderSettings();
+              renderComposerForm();
+              updateValidationUI();
+            });
+          });
+          listEl.querySelectorAll("[data-cfg-del]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var i = Number(btn.getAttribute("data-cfg-del"));
+              var removed = state.fields.splice(i, 1)[0];
+              if (removed) delete state.values[removed.id];
+              persistState();
+              renderSettings();
+              renderComposerForm();
+              updateValidationUI();
+            });
+          });
+
+          // 2. Templates list & editor
+          var tplListEl = document.getElementById("template-list");
+          var activeTpl = getActiveTemplate();
+          tplListEl.innerHTML = state.templates
+            .map(function (t) {
+              var isAct = t.id === activeTpl.id;
+              return (
+                '<div class="template-item ' + (isAct ? "is-active" : "") + '">' +
+                "<div>" +
+                '<div style="font-weight:600; font-size:0.88rem;">' + escapeHtml(t.name) + "</div>" +
+                '<div class="field-hint">' + escapeHtml(t.headerTitle) + "</div>" +
+                "</div>" +
+                '<div class="row-actions">' +
+                (isAct
+                  ? '<span class="field-hint" style="color:var(--accent); font-weight:600;">Đang dùng</span>'
+                  : '<button type="button" class="btn btn-secondary btn-sm" data-tpl-use="' + escapeHtml(t.id) + '">Chọn mẫu</button>') +
+                (state.templates.length > 1
+                  ? '<button type="button" class="btn btn-danger-ghost btn-sm" data-tpl-del="' + escapeHtml(t.id) + '" aria-label="Xóa mẫu ' + escapeHtml(t.name) + '">Xóa</button>'
+                  : "") +
+                "</div>" +
+                "</div>"
+              );
+            })
+            .join("");
+
+          tplListEl.querySelectorAll("[data-tpl-use]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              state.activeTemplateId = btn.getAttribute("data-tpl-use");
+              persistState();
+              renderSettings();
+              updateValidationUI();
+            });
+          });
+          tplListEl.querySelectorAll("[data-tpl-del]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-tpl-del");
+              state.templates = state.templates.filter(function (t) { return t.id !== id; });
+              if (state.activeTemplateId === id && state.templates.length > 0) {
+                state.activeTemplateId = state.templates[0].id;
+              }
+              persistState();
+              renderSettings();
+              updateValidationUI();
+            });
+          });
+
+          document.getElementById("tpl-name").value = activeTpl.name;
+          document.getElementById("tpl-header").value = activeTpl.headerTitle;
+          document.getElementById("tpl-metrics-label").value = activeTpl.metricsLabel;
+          document.getElementById("tpl-tasks-label").value = activeTpl.tasksLabel;
+          document.getElementById("tpl-decisions-label").value = activeTpl.decisionsLabel;
+        }
+
+        function buildExportJson() {
+          return JSON.stringify(
+            {
+              app: "Bàn soạn bản tin sáng",
+              exportedAt: E.formatDateVN(new Date()) + " " + E.formatTimeHM(new Date()),
+              fields: state.fields,
+              templates: state.templates,
+              activeTemplateId: state.activeTemplateId,
+              history: state.history,
+            },
+            null,
+            2
+          );
+        }
+
+        function applyImportJson(rawStr) {
+          var result = E.validateImportPayload(rawStr);
+          if (!result.ok) {
+            showToast("settings-toast", "Lỗi nhập JSON: " + result.error, true);
+            return;
+          }
+          state.fields = result.payload.fields;
+          state.templates = result.payload.templates;
+          state.activeTemplateId = result.payload.activeTemplateId;
+          if (result.payload.history) {
+            state.history = result.payload.history;
+          }
+          persistState();
+          renderSettings();
+          renderComposerForm();
+          updateValidationUI();
+          showToast("settings-toast", "Đã nhập cấu hình & mẫu bản tin từ JSON thành công.", false);
+        }
+
+        /* ---- WIRE STATIC CONTROLS ---- */
+        function initEvents() {
+          // Nav tabs (desktop + mobile)
+          document.querySelectorAll("[data-view]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              switchView(btn.getAttribute("data-view"));
+            });
+          });
+
+          // Copy briefing buttons (topbar + main)
+          document.getElementById("main-copy-btn").addEventListener("click", handleCopyBriefing);
+          document.getElementById("topbar-copy-btn").addEventListener("click", handleCopyBriefing);
+
+          // Copy one-line log
+          document.getElementById("btn-copy-log").addEventListener("click", function () {
+            if (!lastValidation) return;
+            copyTextToClipboard(lastValidation.oneLineLog)
+              .then(function () {
+                showToast("copy-toast", "Đã chép dòng nhật ký.", false);
+              })
+              .catch(function () {
+                showToast("copy-toast", "Không thể chép dòng nhật ký tự động.", true);
+              });
+          });
+
+          // Save to history manually (works for both ĐẠT and CHƯA ĐẠT so missing counts are logged)
+          document.getElementById("btn-save-history").addEventListener("click", function () {
+            recordHistory("Lưu kiểm tra");
+            showToast(
+              "copy-toast",
+              "Đã lưu vào lịch sử (" + lastValidation.verdict + ", thiếu " + lastValidation.missingCount + " trường).",
+              false
+            );
+          });
+
+          // Raw text parsing controls
+          var rawBox = document.getElementById("raw-paste");
+          var parseFb = document.getElementById("parse-feedback");
+
+          function runParse() {
+            var res = E.parseRawText(rawBox.value, state.fields);
+            Object.keys(res.parsed).forEach(function (k) {
+              state.values[k] = res.parsed[k];
+            });
+            persistState();
+            renderComposerForm();
+            updateValidationUI();
+            if (res.matchedLabels.length === 0) {
+              parseFb.className = "parse-feedback has-warn";
+              parseFb.textContent =
+                "Chưa tách được trường nào từ văn bản thô — hãy nhập tay vào các ô bên dưới.";
+            } else {
+              parseFb.className = "parse-feedback";
+              parseFb.textContent =
+                "Đã tách " +
+                res.matchedLabels.length +
+                " trường (" +
+                res.matchedLabels.join(", ") +
+                "). Còn thiếu " +
+                lastValidation.missingCount +
+                " trường bắt buộc.";
+            }
+          }
+
+          document.getElementById("btn-parse-raw").addEventListener("click", runParse);
+
+          document.getElementById("btn-sample-good").addEventListener("click", function () {
+            state.values = {};
+            rawBox.value = SAMPLE_GOOD_RAW;
+            runParse();
+          });
+
+          document.getElementById("btn-sample-bad").addEventListener("click", function () {
+            state.values = {};
+            rawBox.value = SAMPLE_BAD_RAW;
+            runParse();
+          });
+
+          document.getElementById("btn-clear-all").addEventListener("click", function () {
+            rawBox.value = "";
+            state.values = {};
+            parseFb.textContent = "";
+            persistState();
+            renderComposerForm();
+            updateValidationUI();
+          });
+
+          // Clear history
+          document.getElementById("btn-clear-history").addEventListener("click", function () {
+            state.history = [];
+            persistState();
+            updateHistoryCounters();
+            renderHistory();
+          });
+
+          // Settings: Add field
+          document.getElementById("add-field-form").addEventListener("submit", function (e) {
+            e.preventDefault();
+            var labelInp = document.getElementById("new-field-label");
+            var label = labelInp.value.trim();
+            if (!label) return;
+            var newField = {
+              id: "custom_" + Date.now(),
+              label: label,
+              type: document.getElementById("new-field-type").value,
+              section: document.getElementById("new-field-section").value,
+              required: document.getElementById("new-field-required").checked,
+              system: false,
+              placeholder: "",
+            };
+            state.fields.push(newField);
+            labelInp.value = "";
+            persistState();
+            renderSettings();
+            renderComposerForm();
+            updateValidationUI();
+            showToast("settings-toast", 'Đã thêm trường "' + label + '".', false);
+          });
+
+          // Settings: Reset defaults
+          document.getElementById("btn-reset-defaults").addEventListener("click", function () {
+            state.fields = E.createDefaultFields();
+            state.templates = E.createDefaultTemplates();
+            state.activeTemplateId = "tpl_default";
+            persistState();
+            renderSettings();
+            renderComposerForm();
+            updateValidationUI();
+            showToast("settings-toast", "Đã khôi phục danh sách trường và mẫu mặc định.", false);
+          });
+
+          // Settings: Live edit active template
+          [
+            ["tpl-name", "name"],
+            ["tpl-header", "headerTitle"],
+            ["tpl-metrics-label", "metricsLabel"],
+            ["tpl-tasks-label", "tasksLabel"],
+            ["tpl-decisions-label", "decisionsLabel"],
+          ].forEach(function (pair) {
+            document.getElementById(pair[0]).addEventListener("input", function (e) {
+              var active = getActiveTemplate();
+              active[pair[1]] = e.target.value;
+              persistState();
+              updateValidationUI();
+              if (pair[1] === "name" || pair[1] === "headerTitle") {
+                // Keep template card title in sync without stealing focus
+                var activeCard = document.querySelector(".template-item.is-active");
+                if (activeCard) {
+                  var titleNode = activeCard.querySelector("div > div:first-child");
+                  var subNode = activeCard.querySelector(".field-hint");
+                  if (titleNode) titleNode.textContent = active.name;
+                  if (subNode) subNode.textContent = active.headerTitle;
+                }
+              }
+            });
+          });
+
+          document.getElementById("btn-save-tpl-as").addEventListener("click", function () {
+            var active = getActiveTemplate();
+            var copy = {
+              id: "tpl_" + Date.now(),
+              name: active.name + " (bản sao)",
+              headerTitle: active.headerTitle,
+              metricsLabel: active.metricsLabel,
+              tasksLabel: active.tasksLabel,
+              decisionsLabel: active.decisionsLabel,
+            };
+            state.templates.push(copy);
+            state.activeTemplateId = copy.id;
+            persistState();
+            renderSettings();
+            updateValidationUI();
+            showToast("settings-toast", 'Đã lưu mẫu mới "' + copy.name + '".', false);
+          });
+
+          // Settings: JSON Export / Import
+          var jsonBox = document.getElementById("json-io-box");
+          document.getElementById("btn-export-json").addEventListener("click", function () {
+            var json = buildExportJson();
+            jsonBox.value = json;
+            try {
+              var blob = new Blob([json], { type: "application/json;charset=utf-8" });
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement("a");
+              a.href = url;
+              a.download = "ban-soan-ban-tin-sang.json";
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              showToast("settings-toast", "Đã xuất tệp ban-soan-ban-tin-sang.json.", false);
+            } catch (e) {
+              showToast("settings-toast", "Đã hiện JSON trong ô bên dưới để bạn sao chép.", false);
+            }
+          });
+
+          document.getElementById("btn-copy-json").addEventListener("click", function () {
+            var json = buildExportJson();
+            jsonBox.value = json;
+            copyTextToClipboard(json)
+              .then(function () {
+                showToast("settings-toast", "Đã chép JSON cấu hình vào clipboard.", false);
+              })
+              .catch(function () {
+                showToast("settings-toast", "Đã hiện JSON trong ô bên dưới.", false);
+              });
+          });
+
+          document.getElementById("btn-import-json-text").addEventListener("click", function () {
+            applyImportJson(jsonBox.value);
+          });
+
+          document.getElementById("file-import-json").addEventListener("change", function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function () {
+              jsonBox.value = String(reader.result || "");
+              applyImportJson(jsonBox.value);
+            };
+            reader.readAsText(file, "utf-8");
+            e.target.value = "";
+          });
+        }
+
+        // Bootstrap
+        initEvents();
+        renderComposerForm();
+        updateValidationUI();
+      })();
+    </script>
+  </body>
+</html>
